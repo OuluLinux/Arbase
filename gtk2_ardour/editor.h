@@ -497,6 +497,7 @@ public:
 
 	void temporal_zoom_selection (Editing::ZoomAxis);
 	void temporal_zoom_session ();
+	void cubase_zoom_preset (int64_t ms) { set_zoom_preset (ms); } /* Arbase 5.5: Cubase zoom presets */
 	void temporal_zoom_extents ();
 
 	void find_and_display_track ();
