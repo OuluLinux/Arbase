@@ -178,3 +178,5 @@ UI_CONFIG_VARIABLE (uint32_t, insert_at_position, "insert-at-position", 3)
 UI_CONFIG_VARIABLE (Editing::NoteNameDisplay, note_name_display, "note-name-display", Editing::Always)
 UI_CONFIG_VARIABLE (bool, scroll_velocity_editing, "scroll-velocity-editing", true)
 UI_CONFIG_VARIABLE (bool, no_strobe, "no-strobe", false)
+/* Arbase: "ardour" = upstream look and behaviour; "cubase" = Classic Arranger (see cubase_ui_style.h) */
+UI_CONFIG_VARIABLE (std::string, ui_style, "ui-style", "ardour")
