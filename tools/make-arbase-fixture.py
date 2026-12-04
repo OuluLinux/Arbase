@@ -86,15 +86,15 @@ def clone_midi_route(text):
     return block
 
 
-def audio_region(position_superclock):
+def audio_region(position_superclock, region_id=AUDIO_REGION_ID, name="tone-440"):
     length = SECONDS * SUPERCLOCK_PER_SEC
-    return ('      <Region locked="0" name="tone-440" position="%d" length="%d" stretch="1" muted="0" '
+    return ('      <Region locked="0" name="%s" position="%d" length="%d" stretch="1" muted="0" '
             'opaque="1" automatic="0" whole-file="0" import="0" external="0" sync-marked="0" '
             'left-of-split="0" right-of-split="0" hidden="0" position-locked="0" valid-transients="0" '
             'start="0" sync-position="0" ancestral-start="0" ancestral-length="0" shift="1" '
             'positional-lock-style="AudioTime" layering-index="0" first-edit="nothing" '
             'id="%d" type="audio" source-0="%d" master-source-0="%d"/>\n'
-            % (position_superclock, length, AUDIO_REGION_ID, AUDIO_SOURCE_ID, AUDIO_SOURCE_ID))
+            % (name, position_superclock, length, region_id, AUDIO_SOURCE_ID, AUDIO_SOURCE_ID))
 
 
 def main():
@@ -138,7 +138,8 @@ def main():
 
     # 3. audio playlist with the audio region, after the MIDI playlist
     playlist = ('    <Playlist id="%d" name="Audio 1.1" type="audio" orig-track-id="%d" frozen="no" combine-ops="0">\n'
-                '%s    </Playlist>\n' % (AUDIO_PLAYLIST_ID, 88 + ID_OFFSET, audio_region(SUPERCLOCK_PER_SEC)))
+                '%s%s    </Playlist>\n' % (AUDIO_PLAYLIST_ID, 88 + ID_OFFSET, audio_region(SUPERCLOCK_PER_SEC),
+                                 audio_region(2 * SECONDS * SUPERCLOCK_PER_SEC, AUDIO_REGION_ID + 1, "tone-440.1")))
     text = text.replace('  </Playlists>', playlist + '  </Playlists>', 1)
 
     with open(os.path.join(out, "%s.ardour" % SESSION_NAME), "w", encoding="utf-8") as f:

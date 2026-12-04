@@ -61,6 +61,8 @@
 #include "actions.h"
 #include "ardour_ui.h"
 #include "editor.h"
+#include "cubase_edit_tools.h" /* Arbase 5.6 */
+#include "cubase_ui_style.h" /* Arbase 5.6 */
 #include "time_axis_view.h"
 #include "audio_time_axis.h"
 #include "audio_region_view.h"
@@ -1430,6 +1432,10 @@ Editor::button_press_handler (ArdourCanvas::Item* item, GdkEvent* event, ItemTyp
 
 	if (event->type != GDK_BUTTON_PRESS) {
 		return false;
+	}
+
+	if (cubase_ui_style_active () && cubase_tool_event (*this, event, item, item_type)) { /* Arbase 5.6 */
+		return true;
 	}
 
 	_track_canvas->grab_focus();
