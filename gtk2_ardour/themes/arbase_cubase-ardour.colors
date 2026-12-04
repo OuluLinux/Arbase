@@ -86,7 +86,7 @@
     <ColorAlias name="big clock active: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="big clock active: edited text" alias="theme:contrasting alt"/>
     <ColorAlias name="big clock active: text" alias="alert:red"/>
-    <ColorAlias name="big clock: background" alias="theme:bg2"/>
+    <ColorAlias name="big clock: background" alias="cubase:info bg"/>  <!-- Arbase: Info Line black (top clocks) -->
     <ColorAlias name="big clock: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="big clock: edited text" alias="theme:contrasting alt"/>
     <ColorAlias name="big clock: text" alias="theme:contrasting clock"/>
@@ -390,10 +390,10 @@
     <ColorAlias name="ruler base" alias="theme:bg2"/>
     <ColorAlias name="ruler text" alias="neutral:midground"/>
     <ColorAlias name="scroomer" alias="neutral:foreground2"/>
-    <ColorAlias name="secondary clock: background" alias="theme:bg2"/>
+    <ColorAlias name="secondary clock: background" alias="cubase:info bg"/>  <!-- Arbase: Info Line black -->
     <ColorAlias name="secondary clock: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="secondary clock: edited text" alias="theme:contrasting alt"/>
-    <ColorAlias name="secondary clock: text" alias="neutral:midground"/>
+    <ColorAlias name="secondary clock: text" alias="cubase:info text"/>  <!-- Arbase: Info Line white text -->
     <ColorAlias name="secondary delta clock: background" alias="theme:bg2"/>
     <ColorAlias name="secondary delta clock: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="secondary delta clock: edited text" alias="theme:contrasting alt"/>
@@ -468,11 +468,11 @@
     <ColorAlias name="transport button: fill" alias="widget:bg"/>
     <ColorAlias name="transport button: fill active" alias="cubase:active toggle"/>  <!-- Arbase -->
     <ColorAlias name="transport button: led active" alias="alert:blue"/>
-    <ColorAlias name="transport clock: background" alias="theme:bg2"/>
+    <ColorAlias name="transport clock: background" alias="cubase:info bg"/>  <!-- Arbase: Info Line black -->
     <ColorAlias name="transport clock: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="transport clock: edited text" alias="theme:contrasting alt"/>
     <ColorAlias name="transport clock: text" alias="theme:contrasting clock"/>
-    <ColorAlias name="transport delta clock: background" alias="theme:bg2"/>
+    <ColorAlias name="transport delta clock: background" alias="cubase:info bg"/>  <!-- Arbase: Info Line black -->
     <ColorAlias name="transport delta clock: cursor" alias="theme:contrasting alt"/>
     <ColorAlias name="transport delta clock: edited text" alias="theme:contrasting alt"/>
     <ColorAlias name="transport delta clock: text" alias="theme:contrasting alt"/>
