@@ -158,6 +158,10 @@ capture() {  # capture <name>: the whole screen (window-id capture failed, see t
 	echo "captured $f"
 }
 
+# Park the pointer away from the menubar and let the window finish repainting, so that
+# two runs of the same build give the same pixels (the menubar strip differed otherwise).
+xdotool mousemove 1550 950
+sleep 3
 capture editor
 
 focus_canvas
