@@ -29,6 +29,19 @@ enum CubaseToolIndex {
 	CubaseIndexLine,
 	CubaseIndexScrub,
 	CubaseIndexColorize,
+	CubaseIndexPower,           /* toolbar items (4.6) */
+	CubaseIndexDelayComp,
+	CubaseIndexInspector,
+	CubaseIndexInfoLine,
+	CubaseIndexOverview,
+	CubaseIndexPool,
+	CubaseIndexMixer,
+	CubaseIndexAutomation,
+	CubaseIndexAutoScroll,
+	CubaseIndexSuspendScroll,
+	CubaseIndexSnap,
+	CubaseIndexSnapZero,
+	CubaseIndexColorSwatch,
 	CubaseIndexCount
 };
 
