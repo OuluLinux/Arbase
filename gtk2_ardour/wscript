@@ -72,6 +72,7 @@ gtk2_ardour_sources = [
         'control_point_dialog.cc',
         'control_slave_ui.cc',
         'cross_cursor.cc',
+        'cubase_layout.cc',
         'cubase_ui_style.cc',
         'cuebox_ui.cc',
         'cue_editor.cc',
