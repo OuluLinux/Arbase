@@ -159,6 +159,8 @@ public:
 
 	static MixerStrip* entered_mixer_strip() { return _entered_mixer_strip; }
 
+	ProcessorBox& arbase_processor_box () { return processor_box; } /* Arbase 5.3d */
+
 protected:
 	friend class Mixer_UI;
 	void set_packed (bool yn);

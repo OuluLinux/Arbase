@@ -28,6 +28,10 @@
 
 #include "gtkmm2ext/gui_thread.h"
 #include "gtkmm2ext/widget_state.h"
+
+#include "ardour_ui.h"
+#include "mixer_strip.h"
+#include "mixer_ui.h"
 #include "widgets/ardour_button.h"
 #include "widgets/tooltips.h"
 
@@ -147,6 +151,7 @@ public:
 private:
 	Editor&                 _editor;
 	Gtk::Label*             _track_name;
+	MixerStrip*             _strip = 0;
 	Gtk::Adjustment         _gain_adj;
 	Gtk::Adjustment         _pan_adj;
 	ArdourButton            _mute;
@@ -194,11 +199,43 @@ private:
 		}
 		sync_levels ();
 
+		if (strip ()) {
+			strip ()->set_route (_route);
+		}
 		build_panel (panel_for (_route));
 		_content.show_all ();
 	}
 
+	/* The hidden strip that owns the processor box (5.3d). Created lazily, kept alive like this
+	 * Inspector, never shown. Its processor box is taken out of the strip's own packing. */
+	MixerStrip* strip () {
+		if (!_strip) {
+			if (!_editor.session () || !ARDOUR_UI::instance ()->the_mixer ()) {
+				return 0;
+			}
+			_strip = new MixerStrip (*ARDOUR_UI::instance ()->the_mixer (), _editor.session (), false);
+			_strip->reference ();
+			Gtk::Container* c = _strip->arbase_processor_box ().get_parent ();
+			if (c) {
+				c->remove (_strip->arbase_processor_box ());
+			}
+		}
+		return _strip;
+	}
+
+	/* The processor box must leave its section before the sections are destroyed. */
+	void release_processor_box () {
+		if (!_strip) {
+			return;
+		}
+		Gtk::Container* c = _strip->arbase_processor_box ().get_parent ();
+		if (c) {
+			c->remove (_strip->arbase_processor_box ());
+		}
+	}
+
 	void clear_content () {
+		release_processor_box ();
 		_content.foreach (sigc::mem_fun (_content, &Gtk::Container::remove));
 	}
 
@@ -220,7 +257,8 @@ private:
 	struct Section {
 		const char* title;
 		std::vector<std::string> items;
-		bool levels = false; /* the Volume and Pan sliders, instead of NEW items */
+		bool levels = false;    /* the Volume and Pan sliders, instead of NEW items */
+		bool processor = false; /* the strip's processor box (Inserts; Sends are in it too) */
 	};
 
 	std::vector<Section> sections_for (PanelKind k) const {
@@ -229,9 +267,9 @@ private:
 			return {
 				{ _("Audio In/Out"), { _("Input and output routing") } },
 				{ _("Volume and Pan"), {}, true },
-				{ _("Inserts"), { _("Audio inserts (8)") } },
+				{ _("Inserts"), {}, false, true },
 				{ _("EQ"), { _("Equaliser (4 bands)") } },
-				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Sends"), { _("Sends are in the Inserts box above") } },
 				{ _("Channel"), { _("Channel settings") } },
 				{ _("Notepad"), { _("Notepad text") } },
 				{ _("Quick Controls"), { _("Quick Controls (8 slots)") } },
@@ -241,9 +279,9 @@ private:
 				{ _("MIDI Input"), { _("MIDI input (default: All MIDI Inputs)") } },
 				{ _("Instrument"), { _("Instrument selector"), _("VST Expression") } },
 				{ _("Drum Map and Presets"), { _("Drum map"), _("Track presets") } },
-				{ _("MIDI Inserts"), { _("MIDI inserts (4)") } },
+				{ _("MIDI Inserts"), {}, false, true },
 				{ _("MIDI Fader"), {}, true },
-				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Sends"), { _("Sends are in the Inserts box above") } },
 				{ _("Channel"), { _("Channel settings") } },
 				{ _("Notepad"), { _("Notepad text") } },
 				{ _("Quick Controls"), { _("Quick Controls (8 slots)") } },
@@ -252,9 +290,9 @@ private:
 			return {
 				{ _("Volume and Pan"), {}, true },
 				{ _("Output"), { _("Output routing") } },
-				{ _("Audio Inserts"), { _("Audio inserts (8)") } },
+				{ _("Audio Inserts"), {}, false, true },
 				{ _("EQ"), { _("Equaliser (4 bands)") } },
-				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Sends"), { _("Sends are in the Inserts box above") } },
 				{ _("Channel"), { _("Channel settings") } },
 				{ _("Notepad"), { _("Notepad text") } },
 			};
@@ -319,6 +357,11 @@ private:
 			CubaseInspectorSection* box = manage (new CubaseInspectorSection (sec.title));
 			if (sec.levels) {
 				add_levels (*box);
+			}
+			if (sec.processor && strip ()) {
+				ProcessorBox& pb = strip ()->arbase_processor_box ();
+				pb.set_size_request (170, 220);
+				box->body ().pack_start (pb, true, true);
 			}
 			for (std::string const& item : sec.items) {
 				box->add_new (item);
