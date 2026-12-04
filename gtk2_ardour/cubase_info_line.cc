@@ -88,9 +88,22 @@ public:
 		_name.modify_base (Gtk::STATE_NORMAL, black ());
 		_name.modify_text (Gtk::STATE_NORMAL, white ());
 		_name.set_width_chars (18);
-		_name.signal_activate ().connect (sigc::mem_fun (*this, &CubaseInfoLine::name_changed));
-		_name.signal_focus_out_event ().connect ([this] (GdkEventFocus*) { name_changed (); return false; });
+		/* Name is a label until it is clicked; it becomes an entry, and returns to the label on focus-out. */
+		_name.signal_activate ().connect (sigc::mem_fun (*this, &CubaseInfoLine::name_leave));
+		_name.signal_focus_out_event ().connect ([this] (GdkEventFocus*) { name_leave (); return false; });
+		_name_label_box.set_visible_window (true);
+		_name_label_box.modify_bg (Gtk::STATE_NORMAL, black ());
+		_name_label_box.add_events (Gdk::BUTTON_PRESS_MASK);
+		_name_label_box.add (_name_label);
+		_name_label_box.signal_button_press_event ().connect ([this] (GdkEventButton*) { name_enter (); return true; });
+		_name_label.modify_fg (Gtk::STATE_NORMAL, white ());
+		_name_label.set_size_request (120, -1);
+		_name_label.set_alignment (0.0, 0.5);
+		_name.set_no_show_all (true);
+		_name.hide (); /* the label shows until the name is clicked */
+		_name_label_box.set_no_show_all (false);
 		row->pack_start (*white_label (_("Name")), false, false);
+		row->pack_start (_name_label_box, false, false);
 		row->pack_start (_name, false, false);
 
 		/* the clocks use the project's display format and edit on focus, as in the region editor */
@@ -124,6 +137,8 @@ private:
 	Editor&                 _editor;
 	Gtk::Label*             _kind;
 	Gtk::Entry              _name;
+	Gtk::EventBox           _name_label_box;
+	Gtk::Label              _name_label;
 	AudioClock              _start;
 	AudioClock              _end;
 	AudioClock              _length;
@@ -180,6 +195,11 @@ private:
 			break;
 		}
 		_updating = true;
+		/* The Info Line is built before a session exists, so the clocks get their session here. */
+		_start.set_session (_editor.session ());
+		_end.set_session (_editor.session ());
+		_length.set_session (_editor.session ());
+		_offset.set_session (_editor.session ());
 		if (!_region) {
 			_kind->set_text ("");
 			_name.set_text ("");
@@ -191,6 +211,8 @@ private:
 		bool audio = std::dynamic_pointer_cast<AudioRegion> (_region) != 0;
 		_kind->set_text (audio ? _("Audio") : _("MIDI"));
 		_name.set_text (_region->name ());
+		_name_label.set_text (_region->name ());
+		name_leave ();
 		_start.set (_region->position (), true);
 		_end.set (_region->nt_last (), true);
 		_length.set_duration (_region->length ());
@@ -212,9 +234,30 @@ private:
 		PublicEditor::instance ().commit_reversible_command ();
 	}
 
-	void name_changed () {
+	/* Click on the name: the entry replaces the label. */
+	void name_enter () {
+		if (!_region) {
+			return;
+		}
+		_name_label_box.hide ();
+		_name.show ();
+		_name.grab_focus ();
+	}
+
+	/* Enter or focus-out: apply the name, and go back to the label. */
+	void name_leave () {
+		if (!_name.is_visible ()) {
+			return;
+		}
 		std::string n = _name.get_text ();
-		apply (_("change region name"), [this, n] () { _region->set_name (n); });
+		if (_region && n != _region->name ()) {
+			apply (_("change region name"), [this, n] () { _region->set_name (n); });
+		}
+		_name.hide ();
+		_name_label_box.show ();
+		if (_region) {
+			_name_label.set_text (_region->name ());
+		}
 	}
 
 	void start_changed () {
