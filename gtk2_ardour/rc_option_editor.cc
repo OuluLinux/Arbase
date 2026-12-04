@@ -2715,6 +2715,18 @@ RCOptionEditor::RCOptionEditor ()
 		}
 	}
 
+	{
+		/* Arbase: the Classic Arranger switch (see cubase_ui_style.h) */
+		ComboOption<std::string>* io = new ComboOption<std::string> (
+				"ui-style", _("UI Style"),
+				sigc::mem_fun (UIConfiguration::instance(), &UIConfiguration::get_ui_style),
+				sigc::mem_fun (UIConfiguration::instance(), &UIConfiguration::set_ui_style)
+				);
+		io->add (X_("ardour"), _("Ardour"));
+		io->add (X_("cubase"), _("Classic Arranger"));
+		add_option (_("Appearance"), io);
+	}
+
 	add_option (_("Appearance"), new OptionEditorHeading (_("Graphical User Interface")));
 
 	add_option (_("Appearance"),
