@@ -92,6 +92,8 @@ private:
 class RouteUI : public virtual Selectable, public virtual ARDOUR::SessionHandlePtr, public virtual PBD::ScopedConnectionList, public virtual sigc::trackable
 {
 public:
+	friend class CubaseTrackHeader; /* Arbase 5.4b */
+
 	RouteUI (ARDOUR::Session*);
 
 	virtual ~RouteUI ();

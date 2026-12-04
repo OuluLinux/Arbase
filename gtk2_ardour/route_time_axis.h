@@ -147,6 +147,7 @@ public:
 
 protected:
 	friend class StreamView;
+	friend class CubaseTrackHeader; /* Arbase 5.4b */
 
 	struct ProcessorAutomationNode {
 		Evoral::Parameter                         what;
