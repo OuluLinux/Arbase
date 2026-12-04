@@ -16,6 +16,7 @@
 #include "widgets/tooltips.h"
 
 #include "cubase_toolbar.h"
+#include "cubase_edit_tools.h" /* Arbase 5.6 */
 #include "cubase_ui_style.h"
 #include "editing.h"
 #include "editor.h"
@@ -59,6 +60,7 @@ struct ToolGroup {
 
 	/* A click sets the mouse mode; the button states follow through MouseModeChanged. */
 	void select (ArdourButton* /*chosen*/, Editing::MouseMode mode) {
+		cubase_edit_tool_select (editor, CubaseEditNone); /* a mode button leaves the Arbase tools (5.6) */
 		editor.set_mouse_mode (mode, true);
 	}
 };
@@ -97,10 +99,10 @@ public:
 		add_tool (CubaseToolRange, _("Range"), Editing::MouseRange);
 		add_tool (CubaseToolSplit, _("Split"), Editing::MouseCut);
 		add_tool (CubaseToolDraw, _("Draw"), Editing::MouseDraw);
-		pack_start (*new_item (CubaseToolGlue, _("Glue")), false, false);
-		pack_start (*new_item (CubaseToolErase, _("Erase")), false, false);
-		pack_start (*new_item (CubaseToolZoom, _("Zoom")), false, false);
-		pack_start (*new_item (CubaseToolMute, _("Mute")), false, false);
+		add_cubase_tool (CubaseToolGlue, _("Glue"), CubaseEditGlue);
+		add_cubase_tool (CubaseToolErase, _("Erase"), CubaseEditErase);
+		add_cubase_tool (CubaseToolZoom, _("Zoom"), CubaseEditZoom);
+		add_cubase_tool (CubaseToolMute, _("Mute"), CubaseEditMute);
 		pack_start (*new_item (CubaseToolTimeWarp, _("Time Warp")), false, false);
 		pack_start (*new_item (CubaseToolLine, _("Line")), false, false);
 		pack_start (*new_item (CubaseToolScrub, _("Play / Scrub")), false, false);
@@ -132,12 +134,32 @@ public:
 		sync_tools ();
 	}
 
-	/* Show the tool button of the Editor's current mouse mode as active. */
+	/* Show the tool button of the Editor's current mouse mode as active. An Arbase tool (5.6)
+	 * is active on its own button; the mode button of its mouse mode is then not. */
 	void sync_tools () {
 		Editing::MouseMode m = _editor.current_mouse_mode ();
+		CubaseEditTool t = cubase_edit_tool_active (_editor);
 		for (size_t i = 0; i < _tools.buttons.size (); ++i) {
-			_tools.buttons[i]->set_active_state (_tools.modes[i] == m ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+			_tools.buttons[i]->set_active_state (t == CubaseEditNone && _tools.modes[i] == m ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		}
+		for (size_t i = 0; i < _cubase_tools.size (); ++i) {
+			_cubase_tools[i].first->set_active_state (_cubase_tools[i].second == t ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		}
+	}
+
+	/* A wired Arbase tool (5.6): its own toggle, not one of the upstream mouse modes. */
+	std::vector<std::pair<CubaseToolbarButton*, CubaseEditTool> > _cubase_tools;
+
+	void add_cubase_tool (Icon icon, std::string const& name, CubaseEditTool tool) {
+		CubaseToolbarButton* b = Gtk::manage (new CubaseToolbarButton (icon, name));
+		_cubase_tools.push_back (std::make_pair (b, tool));
+		b->signal_clicked.connect (sigc::bind (sigc::mem_fun (*this, &CubaseToolbar::select_cubase_tool), tool));
+		pack_start (*b, false, false);
+	}
+
+	void select_cubase_tool (CubaseEditTool tool) {
+		cubase_edit_tool_select (_editor, tool);
+		sync_tools ();
 	}
 
 	void on_mapped () {

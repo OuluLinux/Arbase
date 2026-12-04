@@ -78,6 +78,7 @@ gtk2_ardour_sources = [
         'cubase_track_list.cc',
         'cubase_track_header.cc',
         'cubase_project_area.cc',
+        'cubase_edit_tools.cc',
         'cubase_inspector.cc',
         'cubase_ui_style.cc',
         'cuebox_ui.cc',
