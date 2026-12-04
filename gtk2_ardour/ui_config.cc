@@ -850,6 +850,13 @@ UIConfiguration::load_rc_file (bool themechange, bool allow_own)
 	info << string_compose (_("Loading ui configuration file %1"), rc_file_path) << endmsg;
 
 	Gtkmm2ext::UI::instance()->load_rcfile (rc_file_path, themechange);
+
+	/* Arbase: Classic Arranger text sizes, loaded on top of the upstream rc (4.5) */
+	std::string cubase_rc_path;
+	if (cubase_ui_style_active () && find_file (ardour_config_search_path(), "arbase_cubase.rc", cubase_rc_path)) {
+		info << string_compose (_("Loading ui configuration file %1"), cubase_rc_path) << endmsg;
+		Gtkmm2ext::UI::instance()->load_rcfile (cubase_rc_path, false);
+	}
 }
 
 std::string

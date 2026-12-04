@@ -1,0 +1,21 @@
+# Arbase: Classic Arranger overrides for the GTK rc (task 4.5).
+#
+# Loaded after clearlooks.rc, and only when ui-style is "cubase" (see
+# UIConfiguration::load_rc_file). Gtk applies later rules on top of earlier ones, so
+# these lines change only the text sizes. clearlooks.rc.in is not edited (UPSTREAM.md rule 3).
+#
+# Sizes are "to choose" (cubase5_main_window.md: small fonts, about 8 to 9 pt in Cubase 5).
+# Tuned by screenshot at 100% and 125% (task 4.5).
+#
+# This file is part of Arbase, which is licensed under the GNU GPL v2 or later,
+# the same as Ardour.
+
+style "medium_text"
+{
+	font_name = "Sans 8"
+}
+
+style "small_text"
+{
+	font_name = "Sans 7"
+}
