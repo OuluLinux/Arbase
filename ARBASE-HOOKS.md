@@ -13,6 +13,8 @@ Rule (UPSTREAM.md, rule 5): every change to an upstream file is listed here, wit
 | `libs/widgets/widgets/ardour_icon.h` | appends 12 `CubaseTool*` values before `NoIcon` (`NoIcon` changes value; it is only the end marker) | icons for the Classic Arranger edit tools | 4.3 |
 | `libs/widgets/ardour_icon.cc` | `#include "cubase_icons.h"` and 12 `case CubaseTool*` lines that call `cubase_icon_draw` | draw the Classic Arranger edit tools | 4.3 |
 | `libs/widgets/wscript` | adds `cubase_icons.cc` to the widgets sources | build the icon drawing | 4.3 |
+| `libs/widgets/widgets/fastmeter.h` | adds `clip_led` / `clip_latched` members, `set_clip_led()`, `get_clip_latched()`, and a `on_button_press_event` override | latching clip LED for the Classic Arranger meters (off by default) | 4.4 |
+| `libs/widgets/fastmeter.cc` | `set()` latches the LED at 0 dBFS; `render()` draws the LED when latched; click clears it; `set_clip_led()` | as above | 4.4 |
 
 New files, not upstream: `libs/widgets/cubase_icons.{h,cc}` (4.3, original icons, cairo only), `tools/cubase-icon-render.cc` (4.3 test), `gtk2_ardour/cubase_layout.{h,cc}` (3.3, factories that return 0 for now), `gtk2_ardour/cubase_ui_style.{h,cc}` (3.1; the start-up snapshot and restart check added in 3.2), `gtk2_ardour/themes/arbase_cubase-ardour.colors` (4.1). The theme needs no build change: `gtk2_ardour/wscript` installs `themes/*-ardour.colors`.
 
