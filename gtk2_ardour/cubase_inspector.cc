@@ -259,9 +259,13 @@ private:
 Gtk::Widget*
 cubase_inspector_widget (Editor& editor)
 {
+	/* Not Gtk::manage(): show_editor_mixer(false) removes the widget from its container, and a
+	 * managed widget is then destroyed. Keep one reference instead, as upstream does for
+	 * current_mixer_strip, so the widget survives being hidden and shown again. */
 	static CubaseInspector* inspector = 0;
 	if (!inspector) {
-		inspector = manage (new CubaseInspector (editor));
+		inspector = new CubaseInspector (editor);
+		inspector->reference ();
 	}
 	return inspector;
 }
