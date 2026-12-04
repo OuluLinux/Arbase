@@ -10,6 +10,7 @@
 #include "gtkmm2ext/actions.h"
 #include "gtkmm2ext/widget_state.h"
 #include "pbd/i18n.h"
+#include "pbd/signals.h"
 #include "widgets/ardour_button.h"
 #include "widgets/ardour_icon.h"
 #include "widgets/tooltips.h"
@@ -56,10 +57,8 @@ struct ToolGroup {
 	std::vector<ArdourButton*> buttons;
 	std::vector<Editing::MouseMode> modes;
 
-	void select (ArdourButton* chosen, Editing::MouseMode mode) {
-		for (size_t i = 0; i < buttons.size(); ++i) {
-			buttons[i]->set_active_state (buttons[i] == chosen ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
-		}
+	/* A click sets the mouse mode; the button states follow through MouseModeChanged. */
+	void select (ArdourButton* /*chosen*/, Editing::MouseMode mode) {
 		editor.set_mouse_mode (mode, true);
 	}
 };
@@ -122,6 +121,19 @@ public:
 
 		/* the mixer and auto-scroll states follow their Ardour actions */
 		sync_states ();
+
+		/* the edit-tool buttons follow the Editor's mouse mode, both ways:
+		 * a click calls set_mouse_mode(), and every mode change (keys, menus) emits MouseModeChanged */
+		_editor.MouseModeChanged.connect_same_thread (_mode_connection, sigc::mem_fun (*this, &CubaseToolbar::sync_tools));
+		sync_tools ();
+	}
+
+	/* Show the tool button of the Editor's current mouse mode as active. */
+	void sync_tools () {
+		Editing::MouseMode m = _editor.current_mouse_mode ();
+		for (size_t i = 0; i < _tools.buttons.size (); ++i) {
+			_tools.buttons[i]->set_active_state (_tools.modes[i] == m ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		}
 	}
 
 	void sync_states () {
@@ -138,6 +150,7 @@ public:
 private:
 	Editor& _editor;
 	ToolGroup _tools;
+	PBD::ScopedConnection _mode_connection;
 	CubaseToolbarButton* _mixer;
 	CubaseToolbarButton* _autoscroll;
 
