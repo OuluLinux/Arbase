@@ -88,13 +88,23 @@ def clone_midi_route(text):
 
 def audio_region(position_superclock, region_id=AUDIO_REGION_ID, name="tone-440"):
     length = SECONDS * SUPERCLOCK_PER_SEC
-    return ('      <Region locked="0" name="%s" position="%d" length="%d" stretch="1" muted="0" '
+    # Ardour 9 reads a bare number as samples; "a" is superclock (the format it writes itself).
+    return ('      <Region locked="0" name="%s" position="a%d" length="a%d" stretch="1" muted="0" '
             'opaque="1" automatic="0" whole-file="0" import="0" external="0" sync-marked="0" '
             'left-of-split="0" right-of-split="0" hidden="0" position-locked="0" valid-transients="0" '
-            'start="0" sync-position="0" ancestral-start="0" ancestral-length="0" shift="1" '
+            'start="a0" sync-position="0" ancestral-start="0" ancestral-length="0" shift="1" '
             'positional-lock-style="AudioTime" layering-index="0" first-edit="nothing" '
             'id="%d" type="audio" source-0="%d" master-source-0="%d"/>\n'
             % (name, position_superclock, length, region_id, AUDIO_SOURCE_ID, AUDIO_SOURCE_ID))
+
+
+def midi_region_beats():
+    """The MIDI region is MusicTime-locked: its position and length are beat ticks (1920 per beat at
+    120 BPM, the tempo of the upstream session), converted from the sample values the upstream file uses."""
+    beats_per_sample = 2.0 / 48000.0           # 120 BPM = 2 beats per second
+    pos = round(529680 * beats_per_sample * 1920)
+    length = round(559470 * beats_per_sample * 1920)
+    return pos, length
 
 
 def main():
@@ -135,6 +145,12 @@ def main():
     text = text.replace('  </Sources>',
                         '    <Source name="tone-440.wav" type="audio" flags="Writable,CanRename" id="%d" channel="0" origin=""/>\n'
                         '  </Sources>' % AUDIO_SOURCE_ID, 1)
+
+    # 2b. the MIDI region is MusicTime: beat ticks instead of the upstream sample values
+    mpos, mlen = midi_region_beats()
+    text = text.replace('name="MIDI 1-1" position="529680" length="559470"',
+                        'name="MIDI 1-1" position="b%d" length="b%d"' % (mpos, mlen), 1)
+    assert 'position="b%d"' % mpos in text
 
     # 3. audio playlist with the audio region, after the MIDI playlist
     playlist = ('    <Playlist id="%d" name="Audio 1.1" type="audio" orig-track-id="%d" frozen="no" combine-ops="0">\n'
