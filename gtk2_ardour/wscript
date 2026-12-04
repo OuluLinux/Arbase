@@ -929,6 +929,7 @@ def build(bld):
         obj.stdin = 'ardour.menus.in'
     obj.stdout = 'ardour.menus'
     bld.install_files (bld.env['CONFDIR'], 'ardour.menus')
+    bld.install_files (bld.env['CONFDIR'], 'arbase_cubase.rc')
 
     # Freedesktop
     freedesktop_subst_dict = {
