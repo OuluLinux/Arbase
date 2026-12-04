@@ -89,18 +89,30 @@ mkdir -p "$OUT"
 WORK="$OUT/work"
 mkdir -p "$WORK/home"
 export HOME="$WORK/home"      # keeps the user's own Arbase profile out of the run
+# Skip the first-run "Welcome to Ardour" wizard: Ardour checks for this marker
+# (libs/ardour/filesystem_paths.cc, been_here_before_path: <config>/ardour9/.a9).
+mkdir -p "$HOME/.config/ardour9"
+touch "$HOME/.config/ardour9/.a9"
 export UBUNTU_MENUPROXY=""
 
 # ---- launch -----------------------------------------------------------
 "$ARDEV" -P -N "$WORK/shot-session" >"$OUT/ardour.log" 2>&1 &
 ARDOUR_PID=$!
 
+# Pick the largest visible window whose name matches. A small dialog can carry
+# the same name as the main window, so size decides.
 wait_for_window() {
 	local pattern="$1" tries=$((WAIT_WINDOW))
 	while [ "$tries" -gt 0 ]; do
-		local wid
-		wid=$(xdotool search --name "$pattern" 2>/dev/null | head -1 || true)
-		if [ -n "$wid" ]; then echo "$wid"; return 0; fi
+		local best="" best_area=0 wid w h
+		for wid in $(xdotool search --onlyvisible --name "$pattern" 2>/dev/null || true); do
+			w=$(xdotool getwindowgeometry --shell "$wid" 2>/dev/null | sed -n 's/^WIDTH=//p')
+			h=$(xdotool getwindowgeometry --shell "$wid" 2>/dev/null | sed -n 's/^HEIGHT=//p')
+			if [ -n "$w" ] && [ -n "$h" ] && [ $((w * h)) -gt "$best_area" ]; then
+				best="$wid"; best_area=$((w * h))
+			fi
+		done
+		if [ -n "$best" ]; then echo "$best"; return 0; fi
 		sleep 1
 		tries=$((tries - 1))
 	done
@@ -110,25 +122,37 @@ wait_for_window() {
 MAIN=$(wait_for_window "Arbase|Ardour") || { echo "main window did not appear; see $OUT/ardour.log" >&2; exit 3; }
 sleep 3
 
-capture() {  # capture <window-id> <name>
-	import -window "$1" "$OUT/$2.png"
-	echo "captured $OUT/$2.png"
+# The audio setup dialog appears at start-up when no audio engine is running
+# (no JACK, ALSA device not started). Press its "Start" button. Coordinates are for
+# the 1600x1000 screen used here; with another size they must be changed.
+# On the Editor these clicks land outside the window, so they do nothing there.
+xdotool mousemove 1011 690 click 1
+sleep 15
+
+# Give the Editor canvas keyboard focus (no window manager, so a click is the only
+# way to focus it). The empty canvas area is below the track list.
+focus_canvas() { xdotool mousemove 800 500 click 1; sleep 1; }
+
+capture() {  # capture <name>: the whole screen (window-id capture failed, see the task file)
+	import -window root "$OUT/$1.png"
+	echo "captured $OUT/$1.png"
 }
 
-capture_root_of() {  # capture the focused window after a shortcut
-	local name="$1" key="$2" wid
-	xdotool windowactivate --sync "$MAIN" 2>/dev/null || true
-	xdotool key --window "$MAIN" "$key"
-	sleep 2
-	wid=$(xdotool getactivewindow 2>/dev/null || echo "$MAIN")
-	capture "$wid" "$name"
-	xdotool key Escape || true
-	sleep 1
-}
+capture editor
 
-capture "$MAIN" editor
-capture_root_of mixer alt+m
-capture_root_of preferences alt+o
+focus_canvas
+xdotool key alt+m          # show-mixer (ardour.keys.in)
+sleep 3
+capture mixer
+xdotool key alt+m          # back to the Editor
+sleep 2
+
+focus_canvas
+xdotool key alt+o          # toggle-session-options-editor = Preferences
+sleep 4
+capture preferences
+xdotool key Escape
+sleep 1
 
 # ---- manifest -----------------------------------------------------------
 {
