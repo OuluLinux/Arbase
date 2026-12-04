@@ -72,6 +72,8 @@ FastMeter::FastMeter (long hold, unsigned long dimen, Orientation o, int len,
 	, current_peak(0)
 	, highlight(false)
 	, outline_color(0)
+	, clip_led(false)
+	, clip_latched(false)
 {
 	last_peak_rect.width = 0;
 	last_peak_rect.height = 0;
@@ -552,10 +554,40 @@ void
 FastMeter::render (Cairo::RefPtr<Cairo::Context> const& ctx, cairo_rectangle_t* area)
 {
 	if (orientation == Vertical) {
-		return vertical_expose (ctx->cobj(), area);
+		vertical_expose (ctx->cobj(), area);
 	} else {
-		return horizontal_expose (ctx->cobj(), area);
+		horizontal_expose (ctx->cobj(), area);
 	}
+
+	/* Arbase: latching clip LED, top-right corner (see fastmeter.h) */
+	if (clip_led && clip_latched) {
+		cairo_t* cr = ctx->cobj();
+		cairo_save (cr);
+		cairo_rectangle (cr, pixwidth - 5, 1, 4, 4);
+		cairo_set_source_rgba (cr, 1.0, 0.15, 0.15, 1.0);
+		cairo_fill (cr);
+		cairo_restore (cr);
+	}
+}
+
+void
+FastMeter::set_clip_led (bool on)
+{
+	clip_led = on;
+	if (!on) {
+		clip_latched = false;
+	}
+	queue_draw ();
+}
+
+bool
+FastMeter::on_button_press_event (GdkEventButton* ev)
+{
+	if (clip_led && clip_latched) {
+		clip_latched = false;   /* clicking the meter clears the latched LED */
+		queue_draw ();
+	}
+	return CairoWidget::on_button_press_event (ev);
 }
 
 void
@@ -707,6 +739,11 @@ FastMeter::set (float lvl, float peak)
 	float old_peak = current_peak;
 
 	if (pixwidth <= 0 || pixheight <=0) return;
+
+	if (clip_led && !clip_latched && (lvl >= 1.0f || peak >= 1.0f)) {
+		clip_latched = true;
+		queue_draw ();
+	}
 
 	if (peak == -1) {
 		if (lvl >= current_peak && lvl > 0) {
