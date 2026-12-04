@@ -29,6 +29,9 @@ enum CubaseEditTool {
 	CubaseEditErase,  /* click a region: remove it */
 	CubaseEditZoom,   /* click: zoom in (right click: zoom out) */
 	CubaseEditMute,   /* click a region: toggle its mute */
+	CubaseEditTimeWarp, /* runs in Ardour's Grid mode; no own click */
+	CubaseEditLine,   /* runs in Ardour's Draw mode; no own click */
+	CubaseEditScrub,  /* press: move the playhead to the pointer */
 };
 
 /* Selects a tool, or CubaseEditNone to leave the tools (the mouse mode is then Object). */

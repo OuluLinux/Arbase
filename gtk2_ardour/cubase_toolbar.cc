@@ -103,9 +103,9 @@ public:
 		add_cubase_tool (CubaseToolErase, _("Erase"), CubaseEditErase);
 		add_cubase_tool (CubaseToolZoom, _("Zoom"), CubaseEditZoom);
 		add_cubase_tool (CubaseToolMute, _("Mute"), CubaseEditMute);
-		pack_start (*new_item (CubaseToolTimeWarp, _("Time Warp")), false, false);
-		pack_start (*new_item (CubaseToolLine, _("Line")), false, false);
-		pack_start (*new_item (CubaseToolScrub, _("Play / Scrub")), false, false);
+		add_cubase_tool (CubaseToolTimeWarp, _("Time Warp"), CubaseEditTimeWarp);
+		add_cubase_tool (CubaseToolLine, _("Line"), CubaseEditLine);
+		add_cubase_tool (CubaseToolScrub, _("Play / Scrub"), CubaseEditScrub);
 		pack_start (*new_item (CubaseToolColorize, _("Colorize")), false, false);
 		ArdourButton* pitch = Gtk::manage (new ArdourButton (_("Pitch"), ArdourButton::default_elements, false));
 		pitch->set_sensitive (false);
