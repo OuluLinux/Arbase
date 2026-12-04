@@ -20,7 +20,7 @@
 #   tools/arbase-shots.sh --select          with --fixture: select all regions (Ctrl+A) and capture
 #                                           NAME-selected-editor.png too
 #   tools/arbase-shots.sh --actions FILE    after the start, run the steps in FILE, one per line:
-#                                           drag X1 Y1 X2 Y2 | move X Y | click X Y | dclick X Y | key KEYSYM | type TEXT | wait SECS | capture NAME | focus
+#                                           drag X1 Y1 X2 Y2 | rclick X Y | move X Y | click X Y | dclick X Y | key KEYSYM | type TEXT | wait SECS | capture NAME | focus
 #
 # Needs: Xvfb (unless --live), xdotool, import (ImageMagick).
 # Status: NOT RUN YET. Needs a successful build (task 1.2). Keyboard shortcuts
@@ -212,6 +212,7 @@ if [ -n "$ACTIONS" ]; then
 	while read -r verb rest; do
 		case "$verb" in
 			click)  xdotool mousemove ${rest% *} ${rest#* } click 1; sleep 1 ;;
+			rclick) xdotool mousemove ${rest% *} ${rest#* } click 3; sleep 1 ;;
 			dclick) xdotool mousemove ${rest% *} ${rest#* } click --repeat 3 --delay 120 1; sleep 1 ;;
 			move)   xdotool mousemove ${rest% *} ${rest#* }; sleep 1 ;;  # enter a button before a click
 			drag)   set -- $rest; xdotool mousemove $1 $2 mousedown 1; sleep 0.5; xdotool mousemove --sync $3 $4; sleep 0.5; xdotool mouseup 1; sleep 1 ;;  # drag X1 Y1 X2 Y2

@@ -2791,6 +2791,16 @@ ARDOUR_UI::add_route ()
 	add_route_dialog->present();
 }
 
+/* Arbase 5.4c: the Track List Add menu opens the dialog with a type already selected. */
+void
+ARDOUR_UI::add_route_of_type (AddRouteDialog::TypeWanted t)
+{
+	add_route ();
+	if (add_route_dialog.get (false)) {
+		add_route_dialog->set_type_wanted (t);
+	}
+}
+
 void
 ARDOUR_UI::add_route_dialog_response (int r)
 {
