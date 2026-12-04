@@ -83,7 +83,7 @@ static void
 erase_region (Editor& editor, RegionView* rv)
 {
 	editor.get_selection ().set (rv);
-	ActionManager::get_action (X_("Region"), X_("remove-region"))->activate ();
+	editor.cubase_remove_selected_regions ();
 }
 
 /* Glue: combine the region with the next region on its playlist, through the editor's Combine. */
@@ -123,7 +123,8 @@ cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, It
 	if (item_type != RegionItem) {
 		return false;
 	}
-	RegionView* rv = reinterpret_cast<RegionView*> (item->get_data ("regionview"));
+	/* The region view of this press: the canvas sets it just before the press handler runs. */
+	RegionView* rv = editor.cubase_clicked_regionview ();
 	if (!rv) {
 		return false;
 	}
