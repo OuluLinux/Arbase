@@ -117,6 +117,8 @@
 #include "cubase_layout.h"
 #include "cubase_toolbar.h"
 #include "cubase_info_line.h"
+#include "cubase_track_list.h"
+#include "cubase_ui_style.h"
 #include "editor_cursors.h"
 #include "editor_drag.h"
 #include "editor_group_tabs.h"
@@ -518,7 +520,13 @@ Editor::Editor ()
 #endif
 
 	/* labels for the time bars */
-	edit_packer.attach (time_bars_event_box,     1, 3, 0, 1,    FILL,        SHRINK,      5, 0);
+	if (cubase_ui_style_active ()) {
+		/* Arbase 5.4a: the ruler labels move one column right; the Track List toolbar takes the corner */
+		edit_packer.attach (time_bars_event_box, 2, 3, 0, 1, FILL, SHRINK, 5, 0);
+		cubase_track_list_attach (*this, edit_packer);
+	} else {
+		edit_packer.attach (time_bars_event_box,     1, 3, 0, 1,    FILL,        SHRINK,      5, 0);
+	}
 	/* track controls */
 	edit_packer.attach (*_group_tabs,            1, 2, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
 	edit_packer.attach (controls_layout,         2, 3, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
