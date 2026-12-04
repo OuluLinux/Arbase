@@ -6,6 +6,7 @@
  */
 
 #include <ytkmm/box.h>
+#include <stdint.h>
 
 #include "cubase_layout.h"
 #include "cubase_ui_style.h"
@@ -33,6 +34,13 @@ Gtk::Widget*
 cubase_make_transport (Editor&)
 {
 	return 0; /* phase 6.1 */
+}
+
+uint32_t
+cubase_track_height_normal (uint32_t button_height, uint32_t extra_height)
+{
+	/* three rows: 3 * button_height. The value is "to verify" on a real track (task 5.4). */
+	return (3 * button_height) + extra_height;
 }
 
 bool

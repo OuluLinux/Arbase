@@ -32,6 +32,8 @@
 
 #include <ytkmm/separator.h>
 
+#include "cubase_layout.h"
+#include "cubase_ui_style.h"
 #include "pbd/error.h"
 #include "pbd/convert.h"
 #include "pbd/unwind.h"
@@ -1376,6 +1378,10 @@ TimeAxisView::preset_height (Height h)
 	case HeightLarge:
 		return (button_height * 2) + extra_height + PX_SCALE (60);
 	case HeightNormal:
+		/* Arbase: Classic Arranger uses three rows (see cubase_layout.h) */
+		if (cubase_ui_style_active ()) {
+			return cubase_track_height_normal (button_height, extra_height);
+		}
 		return (button_height * 2) + extra_height + 10;
 	case HeightSmall:
 		return button_height + extra_height;

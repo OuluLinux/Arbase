@@ -32,6 +32,13 @@ Gtk::Widget* cubase_make_track_list (Editor&);
 /** Transport panel, to replace the upstream transport bar (phase 6.1). */
 Gtk::Widget* cubase_make_transport (Editor&);
 
+/** Track height for the "Normal" preset in the Classic Arranger style: the Track List
+ *  header is three rows high (cubase5_main_window.md, Track List). Upstream uses two.
+ *  @param button_height height of one track-header button row
+ *  @param extra_height  border and frame height of a track
+ */
+uint32_t cubase_track_height_normal (uint32_t button_height, uint32_t extra_height);
+
 /** Called once from Editor::Editor, after the list pane is packed.
  *  @return true when a Classic Arranger panel was attached to @p list_vbox.
  */

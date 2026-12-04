@@ -9,6 +9,7 @@ Rule (UPSTREAM.md, rule 5): every change to an upstream file is listed here, wit
 | `gtk2_ardour/ui_config.cc` | `post_gui_init()` records the start-up style (`cubase_ui_style_snapshot`); `color_file_name()` uses `arbase_cubase` when color-file is the default `dark` and the style is Classic Arranger | the ui-style snapshot and the colour fallback | 3.2 |
 | `gtk2_ardour/wscript` | adds `cubase_ui_style.cc` (3.1) and `cubase_layout.cc` (3.3) to `gtk2_ardour_sources` | build the style helper and the layout factories | 3.1, 3.3 |
 | `gtk2_ardour/editor.cc` | `#include "cubase_layout.h"`, and one call `cubase_layout_attach (*this, _editor_list_vbox)` after the list pane is packed in `Editor::Editor` (3 lines) | the Classic Arranger layout factories (no panel yet, so the upstream layout is unchanged) | 3.3 |
+| `gtk2_ardour/time_axis_view.cc` | `preset_height (HeightNormal)`: returns `cubase_track_height_normal()` when the style is Classic Arranger (3 rows), upstream otherwise; 2 includes | track header height for the Classic Arranger | 4.2 |
 
 New files, not upstream: `gtk2_ardour/cubase_layout.{h,cc}` (3.3, factories that return 0 for now), `gtk2_ardour/cubase_ui_style.{h,cc}` (3.1; the start-up snapshot and restart check added in 3.2), `gtk2_ardour/themes/arbase_cubase-ardour.colors` (4.1). The theme needs no build change: `gtk2_ardour/wscript` installs `themes/*-ardour.colors`.
 
