@@ -116,6 +116,7 @@
 #include "editor.h"
 #include "cubase_layout.h"
 #include "cubase_toolbar.h"
+#include "cubase_info_line.h"
 #include "editor_cursors.h"
 #include "editor_drag.h"
 #include "editor_group_tabs.h"
@@ -2894,6 +2895,7 @@ Editor::setup_toolbar ()
 
 	/* Arbase: Classic Arranger toolbar row, above the upstream toolbar (5.1) */
 	cubase_toolbar_attach (*this, ebox_vpacker);
+	cubase_info_line_attach (*this, ebox_vpacker); /* Arbase: Info Line (5.2) */
 	ebox_vpacker.pack_start(toolbar_hbox, false, false);
 	ebox_vpacker.pack_start(*spacer, false, false);
 	ebox_vpacker.show();
