@@ -45,7 +45,12 @@ mode_for (CubaseEditTool t)
 	case CubaseEditErase:
 	case CubaseEditZoom:
 	case CubaseEditMute:
+	case CubaseEditScrub:
 		return Editing::MouseObject;
+	case CubaseEditTimeWarp:
+		return Editing::MouseGrid;
+	case CubaseEditLine:
+		return Editing::MouseDraw;
 	}
 	return Editing::MouseObject;
 }
@@ -132,6 +137,18 @@ cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, It
 	CubaseEditTool t = cubase_edit_tool_active (editor);
 	if (t == CubaseEditNone) {
 		return false;
+	}
+
+	if (t == CubaseEditScrub) {
+		if (event->button.button != 1) {
+			return false;
+		}
+		editor.session ()->request_locate (editor.canvas_event_time (event).samples ());
+		return true;
+	}
+
+	if (t == CubaseEditTimeWarp || t == CubaseEditLine) {
+		return false; /* Ardour's Grid or Draw mode does the work */
 	}
 
 	if (t == CubaseEditZoom) {
