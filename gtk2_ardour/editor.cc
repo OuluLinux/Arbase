@@ -3422,7 +3422,10 @@ Editor::edit_controls_button_event (GdkEventButton* ev)
 		return true;
 	}
 
-	if ((ev->type == GDK_2BUTTON_PRESS && ev->button == 1) || (ev->type == GDK_BUTTON_RELEASE && Keyboard::is_context_menu_event (ev))) {
+	if (cubase_ui_style_active () && ev->type == GDK_BUTTON_RELEASE && Keyboard::is_context_menu_event (ev)) {
+		/* Arbase 5.4c: the Classic Arranger Add menu */
+		cubase_add_track_menu (*this, ev);
+	} else if ((ev->type == GDK_2BUTTON_PRESS && ev->button == 1) || (ev->type == GDK_BUTTON_RELEASE && Keyboard::is_context_menu_event (ev))) {
 		ARDOUR_UI::instance()->add_route ();
 	} else if (ev->button == 1 && ev->type == GDK_BUTTON_PRESS) {
 		selection->clear_tracks ();

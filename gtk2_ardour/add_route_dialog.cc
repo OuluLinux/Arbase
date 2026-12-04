@@ -603,6 +603,20 @@ AddRouteDialog::type_wanted()
 	}
 }
 
+void
+AddRouteDialog::set_type_wanted (AddRouteDialog::TypeWanted t)
+{
+	/* Arbase 5.4c: the Add menu of the Track List opens this dialog with its type selected */
+	const std::string want = type_wanted_to_localized_string (t);
+	for (Gtk::TreeIter i = trk_template_model->children ().begin (); i != trk_template_model->children ().end (); ++i) {
+		std::string const name = (*i)[track_template_columns.name];
+		if (name == want) {
+			trk_template_chooser.get_selection ()->select (i);
+			return;
+		}
+	}
+}
+
 std::string
 AddRouteDialog::type_wanted_to_localized_string (AddRouteDialog::TypeWanted type_wanted) {
 	switch(type_wanted) {

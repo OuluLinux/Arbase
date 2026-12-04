@@ -75,6 +75,7 @@ public:
 		FoldbackBus,
 	};
 	TypeWanted type_wanted ();
+	void       set_type_wanted (TypeWanted); /* Arbase 5.4c: select the template row of a type */
 
 	ARDOUR::ChanCount channels ();
 	uint32_t          channel_count ();

@@ -336,6 +336,7 @@ public:
 	void synchronize_sync_source_and_video_pullup ();
 
 	void add_route ();
+	void add_route_of_type (AddRouteDialog::TypeWanted); /* Arbase 5.4c */
 	void add_route_dialog_response (int);
 
 	void add_routes_part_two ();

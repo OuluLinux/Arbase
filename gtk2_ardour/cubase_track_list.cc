@@ -15,11 +15,16 @@
 #include "pbd/controllable.h"
 #include "ardour/types.h"
 #include "pbd/i18n.h"
+#include "pbd/string_convert.h"
 
 #include "ardour/automation_control.h"
 #include "ardour/route.h"
 #include "ardour/session.h"
 #include "ardour/track.h"
+
+#include "ardour_message.h"
+#include "ardour_ui.h"
+#include "add_route_dialog.h"
 
 #include "widgets/ardour_button.h"
 
@@ -150,7 +155,57 @@ private:
 	}
 };
 
+/* The Add menu of the empty track area (5.4c): the 13 "Add" entries of the Track List. Entries
+ * with an Ardour type open the Add Tracks dialog with that type selected; the others say "not
+ * yet". The dialog's type list has no Instrument, FX Channel or Group Channel entry, so these
+ * are approximations: Instrument is a MIDI track with its default instrument, and FX and Group
+ * are audio busses until 5.4d. */
+void
+add_menu_add (AddRouteDialog::TypeWanted t)
+{
+	ARDOUR_UI::instance ()->add_route_of_type (t);
+}
+
+void
+add_menu_not_yet (std::string const& what)
+{
+	ArdourMessageDialog msg (string_compose (_("%1 is not yet available in the Classic Arranger style."), what));
+	msg.run ();
+}
+
+Gtk::MenuItem*
+add_menu_item (Gtk::Menu& menu, std::string const& label, sigc::slot<void> act)
+{
+	Gtk::MenuItem* mi = manage (new Gtk::MenuItem (label));
+	mi->signal_activate ().connect (act);
+	menu.append (*mi);
+	return mi;
+}
+
 } /* anonymous namespace */
+
+void
+cubase_add_track_menu (Editor& editor, GdkEventButton* ev)
+{
+	(void) editor;
+	Gtk::Menu* menu = manage (new Gtk::Menu);
+	using sigc::bind;
+	add_menu_item (*menu, _("Add Audio Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioTrack));
+	add_menu_item (*menu, _("Add Instrument Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::MidiTrack));
+	add_menu_item (*menu, _("Add MIDI Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::MidiTrack));
+	add_menu_item (*menu, _("Add Arranger Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Arranger track"))));
+	add_menu_item (*menu, _("Add FX Channel Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioBus));
+	add_menu_item (*menu, _("Add Folder Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Folder track"))));
+	add_menu_item (*menu, _("Add Group Channel Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioBus));
+	add_menu_item (*menu, _("Add Marker Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Marker track"))));
+	add_menu_item (*menu, _("Add Ruler Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Ruler track"))));
+	add_menu_item (*menu, _("Add Signature Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Signature track"))));
+	add_menu_item (*menu, _("Add Tempo Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Tempo track"))));
+	add_menu_item (*menu, _("Add Transpose Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Transpose track"))));
+	add_menu_item (*menu, _("Add Video Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Video track"))));
+	menu->show_all ();
+	menu->popup (ev->button, ev->time);
+}
 
 void
 cubase_track_list_attach (Editor& editor, Gtk::Table& edit_packer)
