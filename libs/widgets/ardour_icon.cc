@@ -2285,6 +2285,45 @@ ArdourWidgets::ArdourIcon::render (cairo_t*                                   cr
 		case CubaseToolColorize:
 			cubase_icon_draw (cr, 11, width, height, fg_color);
 			break;
+		case CubaseToolbarPower:
+			cubase_icon_draw (cr, 12, width, height, fg_color);
+			break;
+		case CubaseToolbarDelayComp:
+			cubase_icon_draw (cr, 13, width, height, fg_color);
+			break;
+		case CubaseToolbarInspector:
+			cubase_icon_draw (cr, 14, width, height, fg_color);
+			break;
+		case CubaseToolbarInfoLine:
+			cubase_icon_draw (cr, 15, width, height, fg_color);
+			break;
+		case CubaseToolbarOverview:
+			cubase_icon_draw (cr, 16, width, height, fg_color);
+			break;
+		case CubaseToolbarPool:
+			cubase_icon_draw (cr, 17, width, height, fg_color);
+			break;
+		case CubaseToolbarMixer:
+			cubase_icon_draw (cr, 18, width, height, fg_color);
+			break;
+		case CubaseToolbarAutomation:
+			cubase_icon_draw (cr, 19, width, height, fg_color);
+			break;
+		case CubaseToolbarAutoScroll:
+			cubase_icon_draw (cr, 20, width, height, fg_color);
+			break;
+		case CubaseToolbarSuspendScroll:
+			cubase_icon_draw (cr, 21, width, height, fg_color);
+			break;
+		case CubaseToolbarSnap:
+			cubase_icon_draw (cr, 22, width, height, fg_color);
+			break;
+		case CubaseToolbarSnapZero:
+			cubase_icon_draw (cr, 23, width, height, fg_color);
+			break;
+		case CubaseToolbarColorSwatch:
+			cubase_icon_draw (cr, 24, width, height, fg_color);
+			break;
 		case PsetAdd:
 			icon_add_sign (cr, width, height, fg_color);
 			break;

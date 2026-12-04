@@ -10,8 +10,8 @@ Rule (UPSTREAM.md, rule 5): every change to an upstream file is listed here, wit
 | `gtk2_ardour/wscript` | adds `cubase_ui_style.cc` (3.1) and `cubase_layout.cc` (3.3) to `gtk2_ardour_sources` | build the style helper and the layout factories | 3.1, 3.3 |
 | `gtk2_ardour/editor.cc` | `#include "cubase_layout.h"`, and one call `cubase_layout_attach (*this, _editor_list_vbox)` after the list pane is packed in `Editor::Editor` (3 lines) | the Classic Arranger layout factories (no panel yet, so the upstream layout is unchanged) | 3.3 |
 | `gtk2_ardour/time_axis_view.cc` | `preset_height (HeightNormal)`: returns `cubase_track_height_normal()` when the style is Classic Arranger (3 rows), upstream otherwise; 2 includes | track header height for the Classic Arranger | 4.2 |
-| `libs/widgets/widgets/ardour_icon.h` | appends 12 `CubaseTool*` values before `NoIcon` (`NoIcon` changes value; it is only the end marker) | icons for the Classic Arranger edit tools | 4.3 |
-| `libs/widgets/ardour_icon.cc` | `#include "cubase_icons.h"` and 12 `case CubaseTool*` lines that call `cubase_icon_draw` | draw the Classic Arranger edit tools | 4.3 |
+| `libs/widgets/widgets/ardour_icon.h` | appends 12 `CubaseTool*` values (4.3) and 13 `CubaseToolbar*` values (4.6) before `NoIcon` (`NoIcon` changes value; it is only the end marker) | icons for the Classic Arranger edit tools and toolbar | 4.3, 4.6 |
+| `libs/widgets/ardour_icon.cc` | `#include "cubase_icons.h"` and 25 `case Cubase*` lines that call `cubase_icon_draw` (12 tools, 13 toolbar items) | draw the Classic Arranger icons | 4.3, 4.6 |
 | `libs/widgets/wscript` | adds `cubase_icons.cc` to the widgets sources | build the icon drawing | 4.3 |
 
 New files, not upstream: `libs/widgets/cubase_icons.{h,cc}` (4.3, original icons, cairo only), `tools/cubase-icon-render.cc` (4.3 test), `gtk2_ardour/cubase_layout.{h,cc}` (3.3, factories that return 0 for now), `gtk2_ardour/cubase_ui_style.{h,cc}` (3.1; the start-up snapshot and restart check added in 3.2), `gtk2_ardour/themes/arbase_cubase-ardour.colors` (4.1). The theme needs no build change: `gtk2_ardour/wscript` installs `themes/*-ardour.colors`.

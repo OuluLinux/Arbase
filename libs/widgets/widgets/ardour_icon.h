@@ -104,6 +104,19 @@ namespace ArdourWidgets { namespace ArdourIcon {
 		CubaseToolLine,
 		CubaseToolScrub,
 		CubaseToolColorize,
+		CubaseToolbarPower,
+		CubaseToolbarDelayComp,
+		CubaseToolbarInspector,
+		CubaseToolbarInfoLine,
+		CubaseToolbarOverview,
+		CubaseToolbarPool,
+		CubaseToolbarMixer,
+		CubaseToolbarAutomation,
+		CubaseToolbarAutoScroll,
+		CubaseToolbarSuspendScroll,
+		CubaseToolbarSnap,
+		CubaseToolbarSnapZero,
+		CubaseToolbarColorSwatch,
 		NoIcon //< Last
 	};
 
