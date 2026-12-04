@@ -10,7 +10,9 @@
 #include <ytkmm/box.h>
 #include <ytkmm/eventbox.h>
 #include <ytkmm/label.h>
+#include <ytkmm/scale.h>
 #include <ytkmm/scrolledwindow.h>
+#include <ytkmm/adjustment.h>
 
 #include "pbd/i18n.h"
 #include "pbd/controllable.h"
@@ -18,6 +20,7 @@
 #include "pbd/controllable.h"
 
 #include "ardour/audio_track.h"
+#include "ardour/gain_control.h"
 #include "ardour/midi_track.h"
 #include "ardour/route.h"
 #include "ardour/session.h"
@@ -107,12 +110,16 @@ public:
 		: Gtk::VBox (false, 4)
 		, _editor (ed)
 		, _track_name (white_label (""))
+		, _gain_adj (0.0, 0.0, 1.0, 0.001, 0.01)
+		, _pan_adj (0.5, 0.0, 1.0, 0.001, 0.01)
 		, _mute (ArdourButton::default_elements, true)
 		, _solo (ArdourButton::default_elements, true)
 		, _content (false, 4)
 	{
 		set_border_width (4);
 		modify_bg (Gtk::STATE_NORMAL, Gdk::Color ("#000000"));
+		_gain_adj.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseInspector::gain_moved));
+		_pan_adj.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseInspector::pan_moved));
 		set_size_request (200, -1); /* fixed width: the panel content must not move the track area */
 
 		_mute.set_text (_("Mute"));
@@ -140,6 +147,8 @@ public:
 private:
 	Editor&                 _editor;
 	Gtk::Label*             _track_name;
+	Gtk::Adjustment         _gain_adj;
+	Gtk::Adjustment         _pan_adj;
 	ArdourButton            _mute;
 	ArdourButton            _solo;
 	Gtk::VBox               _content;
@@ -179,6 +188,11 @@ private:
 		_route->mute_control ()->Changed.connect (_route_connections, invalidator (*this), std::bind (&CubaseInspector::sync_buttons, this), gui_context ());
 		_route->solo_control ()->Changed.connect (_route_connections, invalidator (*this), std::bind (&CubaseInspector::sync_buttons, this), gui_context ());
 		sync_buttons ();
+		_route->gain_control ()->Changed.connect (_route_connections, invalidator (*this), std::bind (&CubaseInspector::sync_levels, this), gui_context ());
+		if (std::shared_ptr<AutomationControl> pan = _route->pan_azimuth_control ()) {
+			pan->Changed.connect (_route_connections, invalidator (*this), std::bind (&CubaseInspector::sync_levels, this), gui_context ());
+		}
+		sync_levels ();
 
 		build_panel (panel_for (_route));
 		_content.show_all ();
@@ -206,6 +220,7 @@ private:
 	struct Section {
 		const char* title;
 		std::vector<std::string> items;
+		bool levels = false; /* the Volume and Pan sliders, instead of NEW items */
 	};
 
 	std::vector<Section> sections_for (PanelKind k) const {
@@ -213,7 +228,7 @@ private:
 		case AudioPanel:
 			return {
 				{ _("Audio In/Out"), { _("Input and output routing") } },
-				{ _("Volume and Pan"), { _("Volume"), _("Pan") } },
+				{ _("Volume and Pan"), {}, true },
 				{ _("Inserts"), { _("Audio inserts (8)") } },
 				{ _("EQ"), { _("Equaliser (4 bands)") } },
 				{ _("Sends"), { _("Sends (8)") } },
@@ -227,7 +242,7 @@ private:
 				{ _("Instrument"), { _("Instrument selector"), _("VST Expression") } },
 				{ _("Drum Map and Presets"), { _("Drum map"), _("Track presets") } },
 				{ _("MIDI Inserts"), { _("MIDI inserts (4)") } },
-				{ _("MIDI Fader"), { _("Volume and Pan") } },
+				{ _("MIDI Fader"), {}, true },
 				{ _("Sends"), { _("Sends (8)") } },
 				{ _("Channel"), { _("Channel settings") } },
 				{ _("Notepad"), { _("Notepad text") } },
@@ -235,7 +250,7 @@ private:
 			};
 		case BusPanel:
 			return {
-				{ _("Volume and Pan"), { _("Volume"), _("Pan") } },
+				{ _("Volume and Pan"), {}, true },
 				{ _("Output"), { _("Output routing") } },
 				{ _("Audio Inserts"), { _("Audio inserts (8)") } },
 				{ _("EQ"), { _("Equaliser (4 bands)") } },
@@ -247,9 +262,64 @@ private:
 		return {};
 	}
 
+	/* Volume and pan sliders. The adjustments persist; the sliders are rebuilt with the panel. */
+	void add_levels (CubaseInspectorSection& box) {
+		Gtk::Label* vl = white_label (_("Volume"));
+		Gtk::HScale* vs = manage (new Gtk::HScale (_gain_adj));
+		vs->set_draw_value (false);
+		vs->set_size_request (170, -1);
+		box.body ().pack_start (*vl, false, false);
+		box.body ().pack_start (*vs, false, false);
+
+		Gtk::Label* pl = white_label (_("Pan"));
+		Gtk::HScale* ps = manage (new Gtk::HScale (_pan_adj));
+		ps->set_draw_value (false);
+		ps->set_size_request (170, -1);
+		box.body ().pack_start (*pl, false, false);
+		box.body ().pack_start (*ps, false, false);
+
+		/* no panner (for example a bus without one) or no route: nothing to move */
+		vs->set_sensitive (_route != 0);
+		ps->set_sensitive (_route && _route->pan_azimuth_control ());
+	}
+
+	/* The sliders show the route's gain and pan. */
+	void sync_levels () {
+		if (!_route) {
+			return;
+		}
+		_updating = true;
+		std::shared_ptr<GainControl> g = _route->gain_control ();
+		_gain_adj.set_value (g->internal_to_interface (g->get_value ()));
+		if (std::shared_ptr<AutomationControl> pan = _route->pan_azimuth_control ()) {
+			_pan_adj.set_value (pan->get_value ());
+		}
+		_updating = false;
+	}
+
+	void gain_moved () {
+		if (_updating || !_route) {
+			return;
+		}
+		std::shared_ptr<GainControl> g = _route->gain_control ();
+		g->set_value (g->interface_to_internal (_gain_adj.get_value ()), Controllable::NoGroup);
+	}
+
+	void pan_moved () {
+		if (_updating || !_route) {
+			return;
+		}
+		if (std::shared_ptr<AutomationControl> pan = _route->pan_azimuth_control ()) {
+			pan->set_value (_pan_adj.get_value (), Controllable::NoGroup);
+		}
+	}
+
 	void build_panel (PanelKind k) {
 		for (Section const& sec : sections_for (k)) {
 			CubaseInspectorSection* box = manage (new CubaseInspectorSection (sec.title));
+			if (sec.levels) {
+				add_levels (*box);
+			}
 			for (std::string const& item : sec.items) {
 				box->add_new (item);
 			}
