@@ -25,6 +25,8 @@
 #include "cubase_edit_tools.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
+#include "ardour/track.h"
+#include "ardour/route.h"
 
 using namespace Gtkmm2ext;
 
@@ -110,7 +112,7 @@ erase_region (Editor& editor, RegionView* rv)
 	editor.cubase_remove_selected_regions ();
 }
 
-/* Glue: combine the region with the next region on its playlist, through the editor's Combine. */
+/* Glue: join the region with the region that starts where it ends, on the same track. */
 static void
 glue_region (Editor& editor, RegionView* rv)
 {
@@ -119,13 +121,41 @@ glue_region (Editor& editor, RegionView* rv)
 	if (!pl) {
 		return;
 	}
-	std::shared_ptr<Region> next = pl->find_next_region (r->position () + r->length (), RegionPoint::Start, 1);
+	/* The glue partner starts exactly where this region ends. find_next_region () only returns
+	 * regions that start after the point, so look for the start directly. */
+	timepos_t const end = r->position () + r->length ();
+	std::shared_ptr<Region> next;
+	std::shared_ptr<RegionList> all = pl->region_list ();
+	for (auto const& o : *all) {
+		if (o != r && o->position () == end) {
+			next = o;
+			break;
+		}
+	}
 	if (!next) {
 		return;
 	}
-	editor.get_selection ().set (rv);
-	editor.set_selected_regionview_from_region_list (next, SelectionAdd);
-	ActionManager::get_action (X_("Region"), X_("combine-regions"))->activate ();
+	/* The playlist combine is what Editor::combine_regions does per track; calling it here
+	 * avoids depending on the region selection that the combine action reads. */
+	std::shared_ptr<Track> track;
+	for (auto const& rt : *editor.session ()->get_routes ()) {
+		std::shared_ptr<Track> t = std::dynamic_pointer_cast<Track> (rt);
+		if (t && t->playlist () == pl) {
+			track = t;
+			break;
+		}
+	}
+	if (!track) {
+		return;
+	}
+	RegionList rl;
+	rl.push_back (r);
+	rl.push_back (next);
+	editor.begin_reversible_command (_("Glue regions"));
+	pl->clear_changes ();
+	pl->combine (rl, track);
+	editor.session ()->add_command (new StatefulDiffCommand (pl));
+	editor.commit_reversible_command ();
 }
 
 bool
@@ -179,3 +209,58 @@ cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, It
 	}
 	return false;
 }
+
+/* ---- Arbase actions (task 1.7): the same operations, run without a click ----
+ * The action acts on the selected region, or on the region under the playhead when nothing is
+ * selected. It calls the same functions as the tool clicks above. Registered in the "Arbase" group,
+ * in the Classic Arranger style only. The harness reaches them through key bindings. */
+
+/* The first region on any track under the playhead, or 0. */
+static std::shared_ptr<Region>
+region_at_playhead (Editor& editor)
+{
+	if (!editor.session ()) {
+		return std::shared_ptr<Region> ();
+	}
+	samplepos_t const pos = editor.session ()->audible_sample ();
+	for (auto const& r : *editor.session ()->get_routes ()) {
+		std::shared_ptr<Track> t = std::dynamic_pointer_cast<Track> (r);
+		if (!t || !t->playlist ()) {
+			continue;
+		}
+		std::shared_ptr<Region> reg = t->playlist ()->top_region_at (Temporal::timepos_t (pos));
+		if (reg) {
+			return reg;
+		}
+	}
+	return std::shared_ptr<Region> ();
+}
+
+/* The region view the action works on: the selected one, else the one under the playhead (selected). */
+static RegionView*
+view_for_action (Editor& editor)
+{
+	if (!editor.get_selection ().regions.empty ()) {
+		return editor.get_selection ().regions.front ();
+	}
+	std::shared_ptr<Region> r = region_at_playhead (editor);
+	if (!r) {
+		return 0;
+	}
+	editor.set_selected_regionview_from_region_list (r, ARDOUR::SelectionSet);
+	return editor.get_selection ().regions.empty () ? 0 : editor.get_selection ().regions.front ();
+}
+
+static void action_mute (Editor* e) { if (RegionView* rv = view_for_action (*e)) toggle_mute (*e, rv); }
+static void action_erase (Editor* e) { if (RegionView* rv = view_for_action (*e)) erase_region (*e, rv); }
+static void action_glue (Editor* e) { if (RegionView* rv = view_for_action (*e)) glue_region (*e, rv); }
+
+void
+cubase_register_actions (Editor& editor, void* bindings)
+{
+	Glib::RefPtr<Gtk::ActionGroup> group = ActionManager::create_action_group (bindings, X_("Arbase"));
+	ActionManager::register_action (group, "arbase-mute", _("Arbase: Mute region"), sigc::bind (sigc::ptr_fun (action_mute), &editor));
+	ActionManager::register_action (group, "arbase-erase", _("Arbase: Erase region"), sigc::bind (sigc::ptr_fun (action_erase), &editor));
+	ActionManager::register_action (group, "arbase-glue", _("Arbase: Glue region"), sigc::bind (sigc::ptr_fun (action_glue), &editor));
+}
+

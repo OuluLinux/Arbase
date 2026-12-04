@@ -43,4 +43,7 @@ CubaseEditTool cubase_edit_tool_active (Editor& editor);
 /* Canvas press handler hook: true when the tool consumed the event. */
 bool cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, ItemType item_type);
 
+/* Registers the Arbase actions (group "Arbase") for the Classic Arranger style (task 1.7). */
+void cubase_register_actions (Editor& editor, void* bindings);
+
 #endif /* __gtk2_ardour_cubase_edit_tools_h__ */

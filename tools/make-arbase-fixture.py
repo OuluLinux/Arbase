@@ -89,13 +89,14 @@ def clone_midi_route(text):
 def audio_region(position_superclock, region_id=AUDIO_REGION_ID, name="tone-440"):
     length = SECONDS * SUPERCLOCK_PER_SEC
     # Ardour 9 reads a bare number as samples; "a" is superclock (the format it writes itself).
-    return ('      <Region locked="0" name="%s" position="a%d" length="a%d" stretch="1" muted="0" '
+    # A timecnt needs its position after the "@" (timecnt_t::string_to); a bare length throws.
+    return ('      <Region locked="0" name="%s" position="a%d" length="a%d@a%d" stretch="1" muted="0" '
             'opaque="1" automatic="0" whole-file="0" import="0" external="0" sync-marked="0" '
             'left-of-split="0" right-of-split="0" hidden="0" position-locked="0" valid-transients="0" '
             'start="a0" sync-position="0" ancestral-start="0" ancestral-length="0" shift="1" '
             'positional-lock-style="AudioTime" layering-index="0" first-edit="nothing" '
             'id="%d" type="audio" source-0="%d" master-source-0="%d"/>\n'
-            % (name, position_superclock, length, region_id, AUDIO_SOURCE_ID, AUDIO_SOURCE_ID))
+            % (name, position_superclock, length, position_superclock, region_id, AUDIO_SOURCE_ID, AUDIO_SOURCE_ID))
 
 
 def midi_region_beats():
@@ -149,7 +150,7 @@ def main():
     # 2b. the MIDI region is MusicTime: beat ticks instead of the upstream sample values
     mpos, mlen = midi_region_beats()
     text = text.replace('name="MIDI 1-1" position="529680" length="559470"',
-                        'name="MIDI 1-1" position="b%d" length="b%d"' % (mpos, mlen), 1)
+                        'name="MIDI 1-1" position="b%d" length="b%d@b%d"' % (mpos, mlen, mpos), 1)
     assert 'position="b%d"' % mpos in text
 
     # 2c. the session range starts at 0 (the upstream range starts at 11 s), so both regions are inside it
