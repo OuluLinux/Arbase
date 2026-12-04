@@ -152,10 +152,12 @@ def main():
                         'name="MIDI 1-1" position="b%d" length="b%d"' % (mpos, mlen), 1)
     assert 'position="b%d"' % mpos in text
 
-    # 3. audio playlist with the audio region, after the MIDI playlist
+    # 2c. the session range starts at 0 (the upstream range starts at 11 s), so both regions are inside it
+    text = text.replace('name="session" start="529680"', 'name="session" start="0"', 1)
+
+    # 3. audio playlist with one audio region, at the session start (11 s), inside the session range
     playlist = ('    <Playlist id="%d" name="Audio 1.1" type="audio" orig-track-id="%d" frozen="no" combine-ops="0">\n'
-                '%s%s    </Playlist>\n' % (AUDIO_PLAYLIST_ID, 88 + ID_OFFSET, audio_region(SUPERCLOCK_PER_SEC),
-                                 audio_region(2 * SECONDS * SUPERCLOCK_PER_SEC, AUDIO_REGION_ID + 1, "tone-440.1")))
+                '%s    </Playlist>\n' % (AUDIO_PLAYLIST_ID, 88 + ID_OFFSET, audio_region(SUPERCLOCK_PER_SEC)))  # 1 s
     text = text.replace('  </Playlists>', playlist + '  </Playlists>', 1)
 
     with open(os.path.join(out, "%s.ardour" % SESSION_NAME), "w", encoding="utf-8") as f:
