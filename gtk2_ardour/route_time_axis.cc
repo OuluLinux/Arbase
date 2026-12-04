@@ -76,6 +76,8 @@
 #include "debug.h"
 #include "enums_convert.h"
 #include "route_time_axis.h"
+#include "cubase_track_header.h" /* Arbase 5.4b */
+#include "cubase_ui_style.h" /* Arbase 5.4b */
 #include "automation_time_axis.h"
 #include "enums.h"
 #include "gui_thread.h"
@@ -332,6 +334,10 @@ RouteTimeAxisView::set_route (std::shared_ptr<Route> rt)
 	route_group_menu = new RouteGroupMenu (_session, plist);
 
 	gm.get_level_meter().signal_scroll_event().connect (sigc::mem_fun (*this, &RouteTimeAxisView::controls_ebox_scroll), false);
+
+	if (cubase_ui_style_active ()) { /* Arbase 5.4b */
+		cubase_track_header_apply (*this);
+	}
 }
 
 RouteTimeAxisView::~RouteTimeAxisView ()
