@@ -18,6 +18,7 @@
 #include "pbd/controllable.h"
 
 #include "ardour/audio_track.h"
+#include "ardour/midi_track.h"
 #include "ardour/route.h"
 #include "ardour/session.h"
 #include "ardour/track.h"
@@ -71,6 +72,9 @@ public:
 	void add_new (std::string const& what) {
 		Gtk::Label* l = white_label (what + _(" (NEW, not wired yet)"));
 		l->set_sensitive (false);
+		l->set_line_wrap (true);
+		l->set_alignment (0.0, 0.5);
+		l->set_size_request (170, -1); /* wrap inside the 200 px panel */
 		_body.pack_start (*l, false, false);
 	}
 
@@ -176,14 +180,7 @@ private:
 		_route->solo_control ()->Changed.connect (_route_connections, invalidator (*this), std::bind (&CubaseInspector::sync_buttons, this), gui_context ());
 		sync_buttons ();
 
-		if (std::dynamic_pointer_cast<AudioTrack> (_route)) {
-			build_audio_panel ();
-		} else {
-			/* MIDI, bus, FX and folder panels are split out (see 5-project-window/3-inspector.md) */
-			Gtk::Label* l = white_label (_("This track type has no Classic Arranger panel yet (NEW, see the task split)."));
-			l->set_line_wrap (true);
-			_content.pack_start (*l, false, false);
-		}
+		build_panel (panel_for (_route));
 		_content.show_all ();
 	}
 
@@ -191,42 +188,73 @@ private:
 		_content.foreach (sigc::mem_fun (_content, &Gtk::Container::remove));
 	}
 
-	/* The Audio track panel: the sections of the Inspector spec, in order. */
-	void build_audio_panel () {
-		CubaseInspectorSection* sec;
+	/* Which panel a route gets: Audio track, MIDI track, or Bus/FX/Group (5.3a, 5.3b). */
+	enum PanelKind { AudioPanel, MidiPanel, BusPanel };
 
-		sec = manage (new CubaseInspectorSection (_("Audio In/Out")));
-		sec->add_new (_("Input and output routing"));
-		_content.pack_start (*sec, false, false);
+	static PanelKind panel_for (std::shared_ptr<Route> r) {
+		if (std::dynamic_pointer_cast<AudioTrack> (r)) {
+			return AudioPanel;
+		}
+		if (std::dynamic_pointer_cast<MidiTrack> (r)) {
+			return MidiPanel;
+		}
+		return BusPanel;
+	}
 
-		sec = manage (new CubaseInspectorSection (_("Volume and Pan")));
-		sec->add_new (_("Volume"));
-		sec->add_new (_("Pan"));
-		_content.pack_start (*sec, false, false);
+	/* Sections of each panel, in the order of the Inspector spec. A section is a title and the
+	 * widgets it holds: "NEW" items are not wired yet. */
+	struct Section {
+		const char* title;
+		std::vector<std::string> items;
+	};
 
-		sec = manage (new CubaseInspectorSection (_("Inserts")));
-		sec->add_new (_("Audio inserts (8)"));
-		_content.pack_start (*sec, false, false);
+	std::vector<Section> sections_for (PanelKind k) const {
+		switch (k) {
+		case AudioPanel:
+			return {
+				{ _("Audio In/Out"), { _("Input and output routing") } },
+				{ _("Volume and Pan"), { _("Volume"), _("Pan") } },
+				{ _("Inserts"), { _("Audio inserts (8)") } },
+				{ _("EQ"), { _("Equaliser (4 bands)") } },
+				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Channel"), { _("Channel settings") } },
+				{ _("Notepad"), { _("Notepad text") } },
+				{ _("Quick Controls"), { _("Quick Controls (8 slots)") } },
+			};
+		case MidiPanel:
+			return {
+				{ _("MIDI Input"), { _("MIDI input (default: All MIDI Inputs)") } },
+				{ _("Instrument"), { _("Instrument selector"), _("VST Expression") } },
+				{ _("Drum Map and Presets"), { _("Drum map"), _("Track presets") } },
+				{ _("MIDI Inserts"), { _("MIDI inserts (4)") } },
+				{ _("MIDI Fader"), { _("Volume and Pan") } },
+				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Channel"), { _("Channel settings") } },
+				{ _("Notepad"), { _("Notepad text") } },
+				{ _("Quick Controls"), { _("Quick Controls (8 slots)") } },
+			};
+		case BusPanel:
+			return {
+				{ _("Volume and Pan"), { _("Volume"), _("Pan") } },
+				{ _("Output"), { _("Output routing") } },
+				{ _("Audio Inserts"), { _("Audio inserts (8)") } },
+				{ _("EQ"), { _("Equaliser (4 bands)") } },
+				{ _("Sends"), { _("Sends (8)") } },
+				{ _("Channel"), { _("Channel settings") } },
+				{ _("Notepad"), { _("Notepad text") } },
+			};
+		}
+		return {};
+	}
 
-		sec = manage (new CubaseInspectorSection (_("EQ")));
-		sec->add_new (_("Equaliser (4 bands)"));
-		_content.pack_start (*sec, false, false);
-
-		sec = manage (new CubaseInspectorSection (_("Sends")));
-		sec->add_new (_("Sends (8)"));
-		_content.pack_start (*sec, false, false);
-
-		sec = manage (new CubaseInspectorSection (_("Channel")));
-		sec->add_new (_("Channel settings"));
-		_content.pack_start (*sec, false, false);
-
-		sec = manage (new CubaseInspectorSection (_("Notepad")));
-		sec->add_new (_("Notepad text"));
-		_content.pack_start (*sec, false, false);
-
-		sec = manage (new CubaseInspectorSection (_("Quick Controls")));
-		sec->add_new (_("Quick Controls (8 slots)"));
-		_content.pack_start (*sec, false, false);
+	void build_panel (PanelKind k) {
+		for (Section const& sec : sections_for (k)) {
+			CubaseInspectorSection* box = manage (new CubaseInspectorSection (sec.title));
+			for (std::string const& item : sec.items) {
+				box->add_new (item);
+			}
+			_content.pack_start (*box, false, false);
+		}
 	}
 
 	void sync_buttons () {
