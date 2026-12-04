@@ -114,6 +114,7 @@
 #include "editing.h"
 #include "editing_convert.h"
 #include "editor.h"
+#include "cubase_layout.h"
 #include "editor_cursors.h"
 #include "editor_drag.h"
 #include "editor_group_tabs.h"
@@ -631,6 +632,8 @@ Editor::Editor ()
 	_editor_list_vbox.pack_start (*manage (new ArdourVSpacer (0)), false, false, 2); // align top with editor shadow
 	_editor_list_vbox.pack_start (*tabbox, false, false);
 	_editor_list_vbox.pack_start (_the_notebook, true, true, 3);
+	/* Arbase: Classic Arranger panels (see cubase_layout.h); false = upstream layout */
+	cubase_layout_attach (*this, _editor_list_vbox);
 
 	content_right_pane.set_drag_cursor (*_cursors->expand_left_right);
 	editor_summary_pane.set_drag_cursor (*_cursors->expand_up_down);

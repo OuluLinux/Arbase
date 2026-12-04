@@ -86,6 +86,8 @@
 #include "sfdb_ui.h"
 #include "transport_masters_dialog.h"
 #include "application_bar.h"
+#include "ardour_message.h"
+#include "cubase_ui_style.h"
 #include "ui_config.h"
 #include "utils.h"
 
@@ -2495,6 +2497,19 @@ private:
 };
 
 /* *************** RCOptionEditor::RCOptionEditor ******************************/
+/* Arbase: store the ui-style and tell the user when a restart is needed.
+ * The running GUI does not change (see cubase_ui_style.h). */
+static bool
+set_ui_style_with_restart_prompt (std::string const& style)
+{
+	UIConfiguration::instance().set_ui_style (style);
+	if (cubase_ui_style_restart_needed ()) {
+		ArdourMessageDialog msg (_("The UI Style change takes effect after you restart Arbase."));
+		msg.run ();
+	}
+	return true;
+}
+
 RCOptionEditor::RCOptionEditor ()
 	: OptionEditorContainer (Config)
 	  /* pack self-as-vbox into tabbable */
@@ -2720,7 +2735,7 @@ RCOptionEditor::RCOptionEditor ()
 		ComboOption<std::string>* io = new ComboOption<std::string> (
 				"ui-style", _("UI Style"),
 				sigc::mem_fun (UIConfiguration::instance(), &UIConfiguration::get_ui_style),
-				sigc::mem_fun (UIConfiguration::instance(), &UIConfiguration::set_ui_style)
+				sigc::ptr_fun (set_ui_style_with_restart_prompt)
 				);
 		io->add (X_("ardour"), _("Ardour"));
 		io->add (X_("cubase"), _("Classic Arranger"));
