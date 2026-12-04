@@ -71,6 +71,7 @@ public:
 	explicit CubaseToolbar (Editor& ed)
 		: _editor (ed)
 		, _tools (ToolGroup { ed, {}, {} })
+		, _actions_connected (false)
 	{
 		set_spacing (3);
 		set_border_width (2);
@@ -119,7 +120,10 @@ public:
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
 
-		/* the mixer and auto-scroll states follow their Ardour actions */
+		/* The mixer and auto-scroll states follow their Ardour actions. The actions may get
+		 * their start-up state after this widget is built, so sync again when it is mapped,
+		 * and whenever an action toggles. */
+		signal_map ().connect (sigc::mem_fun (*this, &CubaseToolbar::on_mapped));
 		sync_states ();
 
 		/* the edit-tool buttons follow the Editor's mouse mode, both ways:
@@ -134,6 +138,25 @@ public:
 		for (size_t i = 0; i < _tools.buttons.size (); ++i) {
 			_tools.buttons[i]->set_active_state (_tools.modes[i] == m ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		}
+	}
+
+	void on_mapped () {
+		connect_actions ();
+		sync_states ();
+	}
+
+	void connect_actions () {
+		if (_actions_connected) {
+			return;
+		}
+		Glib::RefPtr<Gtk::ToggleAction> m = ActionManager::get_toggle_action (X_("Editor"), X_("show-editor-mixer"), false);
+		Glib::RefPtr<Gtk::ToggleAction> f = ActionManager::get_toggle_action (X_("EditorEditing"), X_("toggle-follow-playhead"), false);
+		if (!m || !f) {
+			return;
+		}
+		m->signal_toggled ().connect (sigc::mem_fun (*this, &CubaseToolbar::sync_states));
+		f->signal_toggled ().connect (sigc::mem_fun (*this, &CubaseToolbar::sync_states));
+		_actions_connected = true;
 	}
 
 	void sync_states () {
@@ -151,6 +174,7 @@ private:
 	Editor& _editor;
 	ToolGroup _tools;
 	PBD::ScopedConnection _mode_connection;
+	bool _actions_connected;
 	CubaseToolbarButton* _mixer;
 	CubaseToolbarButton* _autoscroll;
 
