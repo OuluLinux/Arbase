@@ -20,7 +20,12 @@
 #include "ardour/automation_control.h"
 #include "ardour/route.h"
 #include "ardour/session.h"
+#include "ardour/presentation_info.h"
 #include "ardour/track.h"
+
+#include "mixer_strip.h"
+#include "mixer_ui.h"
+#include "plugin_selector.h"
 
 #include "ardour_message.h"
 #include "ardour_ui.h"
@@ -155,11 +160,33 @@ private:
 	}
 };
 
+/* FX Channel and Group Channel (5.4d). Cubase 5 behaviour: an FX Channel is an aux bus, and the
+ * plugin selector opens for its first insert; no sends are added (the user adds them by hand).
+ * A Group Channel is a bus only, with no routing change. The hidden strip that gives the plugin
+ * selector its processor box is kept alive, like the Inspector's strip. */
+void
+add_menu_bus (Editor* ed, std::string const& name, bool fx)
+{
+	Session* s = ed->session ();
+	if (!s || !s->writable ()) {
+		return;
+	}
+	RouteList rl = s->new_audio_route (2, 2, std::shared_ptr<RouteGroup> (), 1, name, PresentationInfo::AudioBus, PresentationInfo::max_order);
+	if (!fx || rl.empty ()) {
+		return;
+	}
+	MixerStrip* strip = new MixerStrip (*ARDOUR_UI::instance ()->the_mixer (), s, false);
+	strip->reference ();
+	strip->set_route (rl.front ());
+	PluginSelector* ps = ARDOUR_UI::instance ()->the_mixer ()->plugin_selector ();
+	ps->set_interested_object (strip->arbase_processor_box ());
+	ps->show_manager ();
+}
+
 /* The Add menu of the empty track area (5.4c): the 13 "Add" entries of the Track List. Entries
- * with an Ardour type open the Add Tracks dialog with that type selected; the others say "not
- * yet". The dialog's type list has no Instrument, FX Channel or Group Channel entry, so these
- * are approximations: Instrument is a MIDI track with its default instrument, and FX and Group
- * are audio busses until 5.4d. */
+ * with an Ardour type open the Add Tracks dialog with that type selected; FX and Group channels
+ * create their bus (5.4d); the others say "not yet". Instrument is a MIDI track with its default
+ * instrument (the dialog has no separate Instrument type). */
 void
 add_menu_add (AddRouteDialog::TypeWanted t)
 {
@@ -187,16 +214,16 @@ add_menu_item (Gtk::Menu& menu, std::string const& label, sigc::slot<void> act)
 void
 cubase_add_track_menu (Editor& editor, GdkEventButton* ev)
 {
-	(void) editor;
+	Editor* editor_ptr = &editor;
 	Gtk::Menu* menu = manage (new Gtk::Menu);
 	using sigc::bind;
 	add_menu_item (*menu, _("Add Audio Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioTrack));
 	add_menu_item (*menu, _("Add Instrument Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::MidiTrack));
 	add_menu_item (*menu, _("Add MIDI Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::MidiTrack));
 	add_menu_item (*menu, _("Add Arranger Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Arranger track"))));
-	add_menu_item (*menu, _("Add FX Channel Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioBus));
+	add_menu_item (*menu, _("Add FX Channel Track"), bind (sigc::ptr_fun (&add_menu_bus), editor_ptr, std::string (_("FX Channel")), true));
 	add_menu_item (*menu, _("Add Folder Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Folder track"))));
-	add_menu_item (*menu, _("Add Group Channel Track"), bind (sigc::ptr_fun (&add_menu_add), AddRouteDialog::AudioBus));
+	add_menu_item (*menu, _("Add Group Channel Track"), bind (sigc::ptr_fun (&add_menu_bus), editor_ptr, std::string (_("Group Channel")), false));
 	add_menu_item (*menu, _("Add Marker Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Marker track"))));
 	add_menu_item (*menu, _("Add Ruler Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Ruler track"))));
 	add_menu_item (*menu, _("Add Signature Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Signature track"))));
