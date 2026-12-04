@@ -70,6 +70,7 @@ waf3-*
 /gtk2_ardour/ardour.sh
 /gtk2_ardour/ardev_common.sh
 /gtk2_ardour/*.rc
+!/gtk2_ardour/arbase_cubase.rc
 
 # /libs/ardour/
 /libs/ardour/revision.cc
