@@ -18,4 +18,8 @@ class RouteTimeAxisView;
  * constructor, only when ui-style is cubase. */
 void cubase_track_header_apply (RouteTimeAxisView& rtav);
 
+/* Keeps the track-number label in row 1, before the name, when it is in the upstream table.
+ * Called from RouteTimeAxisView::update_track_number_visibility(), which re-attaches it. */
+void cubase_track_header_place_number (RouteTimeAxisView& rtav);
+
 #endif /* __gtk2_ardour_cubase_track_header_h__ */

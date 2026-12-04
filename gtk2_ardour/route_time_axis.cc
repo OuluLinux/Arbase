@@ -483,6 +483,10 @@ RouteTimeAxisView::update_track_number_visibility ()
 	} else {
 		number_label.hide ();
 	}
+
+	if (cubase_ui_style_active ()) { /* Arbase 5.4b: keep the number in the header row */
+		cubase_track_header_place_number (*this);
+	}
 }
 
 void
