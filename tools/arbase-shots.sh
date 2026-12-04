@@ -11,6 +11,9 @@
 #   tools/arbase-shots.sh                    run under Xvfb
 #   tools/arbase-shots.sh --live             run on the current $DISPLAY
 #   tools/arbase-shots.sh --out DIR          write to DIR instead of the default
+#   tools/arbase-shots.sh --ui-style VALUE  seed ui-style (ardour|cubase) in the test profile
+#   tools/arbase-shots.sh --color-file NAME seed color-file (e.g. arbase_cubase) in the test profile
+#   tools/arbase-shots.sh --prefix NAME     file names become NAME-editor.png, NAME-mixer.png, ...
 #
 # Needs: Xvfb (unless --live), xdotool, import (ImageMagick).
 # Status: NOT RUN YET. Needs a successful build (task 1.2). Keyboard shortcuts
@@ -28,12 +31,18 @@ SCREEN=1600x1000x24
 WAIT_WINDOW=120   # seconds to wait for the main window
 CHECK=0
 LIVE=0
+UI_STYLE=""
+COLOR_FILE=""
+PREFIX=""
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--check) CHECK=1 ;;
 		--live)  LIVE=1 ;;
 		--out)   shift; OUT="$1" ;;
+		--ui-style) shift; UI_STYLE="$1" ;;
+		--color-file) shift; COLOR_FILE="$1" ;;
+		--prefix) shift; PREFIX="$1" ;;
 		-h|--help) sed -n '2,16p' "$0"; exit 0 ;;
 		*) echo "unknown option: $1" >&2; exit 1 ;;
 	esac
@@ -93,6 +102,16 @@ export HOME="$WORK/home"      # keeps the user's own Arbase profile out of the r
 # (libs/ardour/filesystem_paths.cc, been_here_before_path: <config>/ardour9/.a9).
 mkdir -p "$HOME/.config/ardour9"
 touch "$HOME/.config/ardour9/.a9"
+# Seed the UI options (ui_config is Ardour's own XML; Option name/value pairs under <UI>).
+if [ -n "$UI_STYLE" ] || [ -n "$COLOR_FILE" ]; then
+	{
+		echo '<?xml version="1.0" encoding="UTF-8"?>'
+		echo '<Ardour><UI>'
+		[ -n "$UI_STYLE" ] && echo "  <Option name=\"ui-style\" value=\"$UI_STYLE\"/>"
+		[ -n "$COLOR_FILE" ] && echo "  <Option name=\"color-file\" value=\"$COLOR_FILE\"/>"
+		echo '</UI></Ardour>'
+	} > "$HOME/.config/ardour9/ui_config"
+fi
 export UBUNTU_MENUPROXY=""
 
 # ---- launch -----------------------------------------------------------
@@ -134,8 +153,9 @@ sleep 15
 focus_canvas() { xdotool mousemove 800 500 click 1; sleep 1; }
 
 capture() {  # capture <name>: the whole screen (window-id capture failed, see the task file)
-	import -window root "$OUT/$1.png"
-	echo "captured $OUT/$1.png"
+	local f="$OUT/${PREFIX:+$PREFIX-}$1.png"
+	import -window root "$f"
+	echo "captured $f"
 }
 
 capture editor
