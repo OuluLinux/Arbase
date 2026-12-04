@@ -118,6 +118,7 @@
 #include "cubase_toolbar.h"
 #include "cubase_info_line.h"
 #include "cubase_track_list.h"
+#include "cubase_project_area.h" /* Arbase 5.5 */
 #include "cubase_ui_style.h"
 #include "editor_cursors.h"
 #include "editor_drag.h"
@@ -616,6 +617,9 @@ Editor::Editor ()
 	summary_arrow_left->set_border_mask(ArdourButton::HIDE_BOTTOM);
 	zoom_out_button.set_border_mask(ArdourButton::HIDE_LEFT | ArdourButton::HIDE_RIGHT | ArdourButton::HIDE_BOTTOM);
 	zoom_in_button.set_border_mask(ArdourButton::HIDE_BOTTOM);
+	if (cubase_ui_style_active ()) { /* Arbase 5.5 */
+		cubase_zoom_menu_attach (*this, zoom_in_button);
+	}
 	full_zoom_button.set_border_mask(ArdourButton::HIDE_LEFT | ArdourButton::HIDE_RIGHT | ArdourButton::HIDE_BOTTOM);
 	summary_arrow_right->set_border_mask(ArdourButton::HIDE_RIGHT | ArdourButton::HIDE_BOTTOM);
 
