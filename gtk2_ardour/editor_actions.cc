@@ -31,6 +31,9 @@
 
 #include "pbd/file_utils.h"
 
+#include "cubase_edit_tools.h" /* Arbase 1.7 */
+#include "cubase_ui_style.h" /* Arbase 1.7 */
+
 #include "gtkmm2ext/bindings.h"
 #include "gtkmm2ext/utils.h"
 
@@ -97,6 +100,7 @@ Editor::register_actions ()
 	RefPtr<Action> act;
 
 	editor_actions = ActionManager::create_action_group (own_bindings, X_("Editor"));
+	if (cubase_ui_style_active ()) { cubase_register_actions (*this, own_bindings); } /* Arbase 1.7: test actions */
 	editor_menu_actions = ActionManager::create_action_group (own_bindings, X_("EditorMenu"));
 
 	/* non-operative menu items for menu bar */
