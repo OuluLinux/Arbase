@@ -92,6 +92,18 @@ namespace ArdourWidgets { namespace ArdourIcon {
 		AttachmentBottom,
 		Drum,
 		CuesNTriggers,
+		CubaseToolObject,    /* Classic Arranger edit tools, drawn by cubase_icons.cc (4.3) */
+		CubaseToolRange,
+		CubaseToolSplit,
+		CubaseToolGlue,
+		CubaseToolErase,
+		CubaseToolZoom,
+		CubaseToolMute,
+		CubaseToolTimeWarp,
+		CubaseToolDraw,
+		CubaseToolLine,
+		CubaseToolScrub,
+		CubaseToolColorize,
 		NoIcon //< Last
 	};
 
