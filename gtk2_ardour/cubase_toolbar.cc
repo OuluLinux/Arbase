@@ -1,0 +1,178 @@
+/*
+ * Arbase: the Classic Arranger Project Window toolbar. See cubase_toolbar.h.
+ *
+ * This file is part of Arbase, which is licensed under the GNU GPL v2 or later,
+ * the same as Ardour.
+ */
+
+#include <ytkmm/box.h>
+
+#include "gtkmm2ext/actions.h"
+#include "gtkmm2ext/widget_state.h"
+#include "pbd/i18n.h"
+#include "widgets/ardour_button.h"
+#include "widgets/ardour_icon.h"
+#include "widgets/tooltips.h"
+
+#include "cubase_toolbar.h"
+#include "cubase_ui_style.h"
+#include "editing.h"
+#include "editor.h"
+
+using namespace ArdourWidgets;
+using namespace ArdourWidgets::ArdourIcon;
+
+namespace {
+
+/* A toolbar button: icon, tooltip, and whether it is wired. */
+class CubaseToolbarButton : public ArdourButton
+{
+public:
+	CubaseToolbarButton (Icon icon, std::string const& tip, bool toggle = true)
+		: ArdourButton (ArdourButton::default_elements, toggle)
+	{
+		set_icon (icon);
+		set_size_request (22, 22);
+		set_tooltip (*this, tip);
+	}
+};
+
+/* Make a button for a NEW item: visible, disabled, and says so in the tooltip. */
+ArdourButton*
+new_item (Icon icon, std::string const& what)
+{
+	ArdourButton* b = Gtk::manage (new CubaseToolbarButton (icon, what + _(" (NEW, not wired yet)"), false));
+	b->set_sensitive (false);
+	return b;
+}
+
+} // namespace
+
+namespace {
+
+/* Keeps the edit-tool toggles in step: one active at a time. */
+struct ToolGroup {
+	Editor& editor;
+	std::vector<ArdourButton*> buttons;
+	std::vector<Editing::MouseMode> modes;
+
+	void select (ArdourButton* chosen, Editing::MouseMode mode) {
+		for (size_t i = 0; i < buttons.size(); ++i) {
+			buttons[i]->set_active_state (buttons[i] == chosen ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		}
+		editor.set_mouse_mode (mode, true);
+	}
+};
+
+} // namespace
+
+class CubaseToolbar : public Gtk::HBox
+{
+public:
+	explicit CubaseToolbar (Editor& ed)
+		: _editor (ed)
+		, _tools (ToolGroup { ed, {}, {} })
+	{
+		set_spacing (3);
+		set_border_width (2);
+
+		/* 1. project state: NEW */
+		pack_start (*new_item (CubaseToolbarPower, _("Activate Project")), false, false);
+		pack_start (*new_item (CubaseToolbarDelayComp, _("Constrain Delay Compensation")), false, false);
+
+		/* 2. visibility: the mixer is wired, the other four are NEW */
+		pack_start (*new_item (CubaseToolbarInspector, _("Inspector")), false, false);
+		pack_start (*new_item (CubaseToolbarInfoLine, _("Info Line")), false, false);
+		pack_start (*new_item (CubaseToolbarOverview, _("Project Overview")), false, false);
+		pack_start (*new_item (CubaseToolbarPool, _("Pool")), false, false);
+		_mixer = Gtk::manage (new CubaseToolbarButton (CubaseToolbarMixer, _("Mixer")));
+		_mixer->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_mixer));
+		pack_start (*_mixer, false, false);
+
+		/* 3. automation panel: NEW */
+		pack_start (*new_item (CubaseToolbarAutomation, _("Automation Panel")), false, false);
+
+		/* 5. edit tools: Object, Range, Split (cut) and Draw are wired; the rest are NEW */
+		add_tool (CubaseToolObject, _("Object"), Editing::MouseObject);
+		add_tool (CubaseToolRange, _("Range"), Editing::MouseRange);
+		add_tool (CubaseToolSplit, _("Split"), Editing::MouseCut);
+		add_tool (CubaseToolDraw, _("Draw"), Editing::MouseDraw);
+		pack_start (*new_item (CubaseToolGlue, _("Glue")), false, false);
+		pack_start (*new_item (CubaseToolErase, _("Erase")), false, false);
+		pack_start (*new_item (CubaseToolZoom, _("Zoom")), false, false);
+		pack_start (*new_item (CubaseToolMute, _("Mute")), false, false);
+		pack_start (*new_item (CubaseToolTimeWarp, _("Time Warp")), false, false);
+		pack_start (*new_item (CubaseToolLine, _("Line")), false, false);
+		pack_start (*new_item (CubaseToolScrub, _("Play / Scrub")), false, false);
+		pack_start (*new_item (CubaseToolColorize, _("Colorize")), false, false);
+		ArdourButton* pitch = Gtk::manage (new ArdourButton (_("Pitch"), ArdourButton::default_elements, false));
+		pitch->set_sensitive (false);
+		set_tooltip (*pitch, _("Pitch Selector (NEW, not wired yet)"));
+		pack_start (*pitch, false, false);
+
+		/* 6. scroll: auto-scroll is wired (follow playhead); suspend and snap are NEW */
+		_autoscroll = Gtk::manage (new CubaseToolbarButton (CubaseToolbarAutoScroll, _("Auto-Scroll")));
+		_autoscroll->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_autoscroll));
+		pack_start (*_autoscroll, false, false);
+		pack_start (*new_item (CubaseToolbarSuspendScroll, _("Auto-Scroll Suspend while editing")), false, false);
+		pack_start (*new_item (CubaseToolbarSnap, _("Snap On/Off")), false, false);
+
+		/* 8. colour picker: NEW */
+		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
+
+		/* the mixer and auto-scroll states follow their Ardour actions */
+		sync_states ();
+	}
+
+	void sync_states () {
+		Glib::RefPtr<Gtk::ToggleAction> m = ActionManager::get_toggle_action (X_("Editor"), X_("show-editor-mixer"), false);
+		if (m) {
+			_mixer->set_active_state (m->get_active() ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		}
+		Glib::RefPtr<Gtk::ToggleAction> f = ActionManager::get_toggle_action (X_("EditorEditing"), X_("toggle-follow-playhead"), false);
+		if (f) {
+			_autoscroll->set_active_state (f->get_active() ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		}
+	}
+
+private:
+	Editor& _editor;
+	ToolGroup _tools;
+	CubaseToolbarButton* _mixer;
+	CubaseToolbarButton* _autoscroll;
+
+	void add_tool (Icon icon, std::string const& name, Editing::MouseMode mode) {
+		CubaseToolbarButton* b = Gtk::manage (new CubaseToolbarButton (icon, name));
+		_tools.buttons.push_back (b);
+		_tools.modes.push_back (mode);
+		b->signal_clicked.connect (sigc::bind (sigc::mem_fun (_tools, &ToolGroup::select), b, mode));
+		pack_start (*b, false, false);
+	}
+
+	void toggle_mixer () {
+		Glib::RefPtr<Gtk::ToggleAction> m = ActionManager::get_toggle_action (X_("Editor"), X_("show-editor-mixer"), false);
+		if (m) {
+			m->set_active (!m->get_active ());
+		}
+		sync_states ();
+	}
+
+	void toggle_autoscroll () {
+		Glib::RefPtr<Gtk::ToggleAction> f = ActionManager::get_toggle_action (X_("EditorEditing"), X_("toggle-follow-playhead"), false);
+		if (f) {
+			f->set_active (!f->get_active ());
+		}
+		sync_states ();
+	}
+};
+
+void
+cubase_toolbar_attach (Editor& editor, Gtk::Box& parent)
+{
+	if (!cubase_ui_style_active ()) {
+		return;
+	}
+	CubaseToolbar* bar = Gtk::manage (new CubaseToolbar (editor));
+	parent.pack_start (*bar, false, false);
+	bar->show_all ();
+}
