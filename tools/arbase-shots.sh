@@ -14,6 +14,7 @@
 #   tools/arbase-shots.sh --ui-style VALUE  seed ui-style (ardour|cubase) in the test profile
 #   tools/arbase-shots.sh --color-file NAME seed color-file (e.g. arbase_cubase) in the test profile
 #   tools/arbase-shots.sh --prefix NAME     file names become NAME-editor.png, NAME-mixer.png, ...
+#   tools/arbase-shots.sh --wm              run twm on the Xvfb display (focus and typing, task 5.9)
 #   tools/arbase-shots.sh --fixture         open the test session with an audio and a MIDI region
 #                                           (tools/make-arbase-fixture.py), instead of a new one
 #   tools/arbase-shots.sh --select          with --fixture: select all regions (Ctrl+A) and capture
@@ -41,6 +42,8 @@ UI_STYLE=""
 COLOR_FILE=""
 PREFIX=""
 FIXTURE=0
+WM=0
+WM_PID=""
 ACTIONS=""
 SELECT=0
 FIXTURE_DIR=/yhteinen/active/sblo/Dev/arbase-fixtures/fixture
@@ -54,6 +57,7 @@ while [ $# -gt 0 ]; do
 		--color-file) shift; COLOR_FILE="$1" ;;
 		--prefix) shift; PREFIX="$1" ;;
 		--fixture) FIXTURE=1 ;;
+		--wm) WM=1 ;;
 		--select) SELECT=1 ;;
 		--actions) shift; ACTIONS="$1" ;;
 		-h|--help) sed -n '2,16p' "$0"; exit 0 ;;
@@ -93,6 +97,7 @@ fi
 # ---- display -----------------------------------------------------------
 XVFB_PID=""
 cleanup() {
+	[ -n "$WM_PID" ] && kill "$WM_PID" 2>/dev/null || true
 	[ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null || true
 	[ -n "${ARDOUR_PID:-}" ] && kill "$ARDOUR_PID" 2>/dev/null || true
 }
@@ -170,6 +175,14 @@ sleep 3
 # On the Editor these clicks land outside the window, so they do nothing there.
 xdotool mousemove 1011 690 click 1
 sleep 15
+
+if [ "$WM" -eq 1 ]; then
+	# twm, started after the dialog (its clicks are by coordinates): the main window gets a frame
+	# and X focus, so typed text and key presses reach GTK entries (task 5.9)
+	twm >/dev/null 2>&1 &
+	WM_PID=$!
+	sleep 3
+fi
 
 # Give the Editor canvas keyboard focus (no window manager, so a click is the only
 # way to focus it). The empty canvas area is below the track list.
