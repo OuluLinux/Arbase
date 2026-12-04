@@ -51,6 +51,8 @@
 #include "mixer_strip.h"
 #include "mixer_ui.h"
 #include "selection.h"
+#include "cubase_inspector.h" /* Arbase: Classic Arranger Inspector (5.3) */
+#include "cubase_ui_style.h"
 #include "ui_config.h"
 
 #include "pbd/i18n.h"
@@ -97,6 +99,20 @@ Editor::show_editor_mixer (bool yn)
 
 	if (!_session) {
 		show_editor_mixer_when_tracks_arrive = yn;
+		return;
+	}
+
+	if (cubase_ui_style_active ()) {
+		/* Arbase: the Classic Arranger Inspector takes the place of the editor-mixer strip (5.3) */
+		Gtk::Widget* insp = cubase_inspector_widget (*this);
+		if (yn) {
+			if (insp->get_parent () == 0) {
+				content_att_left.add (*insp);
+			}
+			insp->show_all ();
+		} else if (insp->get_parent () != 0) {
+			content_att_left.remove ();
+		}
 		return;
 	}
 
