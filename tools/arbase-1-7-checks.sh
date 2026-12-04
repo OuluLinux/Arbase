@@ -1,0 +1,107 @@
+#!/bin/bash
+# Task 1.7 checks: drive Arbase actions with keys and read the results over MCP.
+#   1. Split+Glue : MCP region/split at 2.5 s, then the Arbase glue key on the left half; one region remains;
+#                   session/undo of the glue is not needed, the split is undone with Ctrl+Z.
+#   2. Mute+undo  : Arbase mute key on the region at the playhead; muted = true; Ctrl+Z; muted = false.
+#   3. Plugin add : plugin_add_by_plugin_id on the audio track; the track lists the plugin.
+# Each check runs in a fresh harness session (the fixture is copied per run).
+# Usage: tools/arbase-1-7-checks.sh            prints PASS or FAIL for each check; exit 0 if all pass.
+set -u
+
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+SHOT_ROOT=${ARBASE_SHOT_ROOT:-/yhteinen/active/sblo/Dev/arbase-shots}
+RUN=$(mktemp -d "${TMPDIR:-/tmp}/arbase-1-7.XXXXXX")
+trap 'rm -rf "$RUN"' EXIT
+
+# Each check: name, actions script (one command per line), then the python checker.
+run_check() {
+	local name=$1 actions=$2
+	local out="$RUN/$name"
+	printf '%s\n' "$actions" > "$RUN/$name.txt"
+	timeout 400 "$REPO/tools/arbase-shots.sh" --wm --fixture --mcp --ui-style cubase \
+		--actions "$RUN/$name.txt" --prefix "$name" --out "$out" >"$RUN/$name.run" 2>&1
+	printf '%s' "$out/mcp.log"
+}
+
+check_python='
+import json, sys
+# argv: mcp.log, actions file, mode. Pairs each "mcp" call in the actions file with its result line.
+log = [l for l in open(sys.argv[1], encoding="utf-8").read().splitlines() if l.startswith("{")]
+calls = [l.split(None, 2)[1] for l in open(sys.argv[2], encoding="utf-8").read().splitlines() if l.startswith("mcp ")]
+res = []
+for l in log:
+    r = json.loads(l).get("result", {})
+    try:
+        res.append(json.loads(r["content"][0]["text"]))
+    except Exception:
+        res.append(None)
+pairs = list(zip(calls, res))
+def track_results(name):
+    return [d for c, d in pairs if c == name]
+def region_lists(name):
+    # track/get_regions answers {"id", ..., "regions": [...]}
+    return [d["regions"] for d in track_results(name) if isinstance(d, dict) and "regions" in d]
+mode = sys.argv[3]
+ok, why = False, "no result"
+if mode == "split_glue":
+    t = region_lists("track/get_regions")
+    if len(t) == 4:
+        n = [len(x) for x in t]
+        ok = n == [1, 2, 1, 2]
+        why = "region counts before split, after split, after glue, after Ctrl+Z = %s" % n
+elif mode == "mute_undo":
+    t = region_lists("track/get_regions")
+    if len(t) == 3 and all(x for x in t):
+        m = [x[0]["muted"] for x in t]
+        ok = m == [False, True, False]
+        why = "muted before key, after key, after Ctrl+Z = %s" % m
+elif mode == "plugin_add":
+    t = track_results("track_get_info")
+    if len(t) == 2 and all(isinstance(x, dict) for x in t):
+        before = [p.get("name") for p in t[0].get("plugins", [])]
+        after = [p.get("name") for p in t[1].get("plugins", [])]
+        ok = before == [] and after == ["Mono Amplifier"]
+        why = "plugins before=%s after=%s" % (before, after)
+print(("PASS " if ok else "FAIL ") + why)
+sys.exit(0 if ok else 1)
+'
+
+status=0
+
+# 1. Split+Glue, then Ctrl+Z to undo the glue.
+log=$(run_check split_glue "wait 2
+mcp track/get_regions {\"id\":488}
+mcp region/split {\"regionId\":\"701\",\"sample\":120000}
+mcp track/get_regions {\"id\":488}
+mcp transport/locate {\"sample\":96000}
+focus
+key shift+i
+wait 1
+mcp track/get_regions {\"id\":488}
+key ctrl+z
+wait 1
+mcp track/get_regions {\"id\":488}")
+python3 -c "$check_python" "$log" "$RUN/split_glue.txt" split_glue || status=1
+
+# 2. Mute+undo with the Arbase mute key, undo with Ctrl+Z.
+log=$(run_check mute_undo "wait 2
+mcp transport/locate {\"sample\":96000}
+focus
+mcp track/get_regions {\"id\":488}
+key shift+y
+wait 1
+mcp track/get_regions {\"id\":488}
+key ctrl+z
+wait 1
+mcp track/get_regions {\"id\":488}")
+python3 -c "$check_python" "$log" "$RUN/mute_undo.txt" mute_undo || status=1
+
+# 3. Plugin add on the audio track.
+log=$(run_check plugin_add "wait 2
+mcp track_get_info {\"id\":\"488\"}
+mcp plugin_add_by_plugin_id {\"id\":\"488\",\"pluginId\":\"ladspa:1048\"}
+wait 1
+mcp track_get_info {\"id\":\"488\"}")
+python3 -c "$check_python" "$log" "$RUN/plugin_add.txt" plugin_add || status=1
+
+exit $status

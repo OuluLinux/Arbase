@@ -29,7 +29,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-ARDEV="$REPO/gtk2_ardour/ardev"
+ARDEV="${ARBASE_ARDEV:-$REPO/gtk2_ardour/ardev}"
 SHOT_ROOT=/yhteinen/active/sblo/Dev/arbase-shots
 DATE=$(date +%Y-%m-%d)
 OUT="$SHOT_ROOT/$DATE"
