@@ -55,6 +55,7 @@
 
 #include "editing_convert.h"
 #include "ui_config.h"
+#include "cubase_ui_style.h"
 
 #include "pbd/i18n.h"
 
@@ -244,6 +245,8 @@ UIConfiguration::pre_gui_init ()
 UIConfiguration*
 UIConfiguration::post_gui_init ()
 {
+	/* Arbase: fix the ui-style in use before any theme or GUI code asks for it */
+	cubase_ui_style_snapshot ();
 	load_color_theme (true);
 	return this;
 }
@@ -292,6 +295,12 @@ UIConfiguration::color_file_name (bool use_my, bool with_version, bool fallback)
 	}
 
 	std::string color_name = color_file.get();
+
+	/* Arbase: the Classic Arranger style uses its own colours when the colour file
+	 * is still the default (see cubase_ui_style.h). */
+	if (color_name == "dark" && cubase_ui_style_active ()) {
+		color_name = "arbase_cubase";
+	}
 
 	if (fallback) {
 		color_name = "dark";
