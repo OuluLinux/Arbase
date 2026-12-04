@@ -147,9 +147,14 @@ capture mixer
 xdotool key alt+m          # back to the Editor
 sleep 2
 
-focus_canvas
-xdotool key alt+o          # toggle-session-options-editor = Preferences
+# Global Preferences is Edit > Preferences (Alt+O opens Session Properties, not this).
+# Coordinates are for the top-left menubar at 1600x1000 with no window manager.
+xdotool mousemove 123 11 click 1      # Edit menu
+sleep 2
+xdotool mousemove 165 643 click 1     # Preferences item (bottom of the Edit menu)
 sleep 4
+xdotool mousemove 63 38 click 1       # Appearance category (UI Style combo lives here)
+sleep 2
 capture preferences
 xdotool key Escape
 sleep 1
