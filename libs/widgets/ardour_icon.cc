@@ -20,6 +20,7 @@
 #include <assert.h>
 #include <math.h> // M_PI
 
+#include "cubase_icons.h"
 #include "ytkmm/layout.h"
 
 #include "gtkmm2ext/colors.h"
@@ -2247,6 +2248,42 @@ ArdourWidgets::ArdourIcon::render (cairo_t*                                   cr
 			break;
 		case ToolContent:
 			icon_tool_content (cr, width, height);
+			break;
+		case CubaseToolObject:
+			cubase_icon_draw (cr, 0, width, height, fg_color);
+			break;
+		case CubaseToolRange:
+			cubase_icon_draw (cr, 1, width, height, fg_color);
+			break;
+		case CubaseToolSplit:
+			cubase_icon_draw (cr, 2, width, height, fg_color);
+			break;
+		case CubaseToolGlue:
+			cubase_icon_draw (cr, 3, width, height, fg_color);
+			break;
+		case CubaseToolErase:
+			cubase_icon_draw (cr, 4, width, height, fg_color);
+			break;
+		case CubaseToolZoom:
+			cubase_icon_draw (cr, 5, width, height, fg_color);
+			break;
+		case CubaseToolMute:
+			cubase_icon_draw (cr, 6, width, height, fg_color);
+			break;
+		case CubaseToolTimeWarp:
+			cubase_icon_draw (cr, 7, width, height, fg_color);
+			break;
+		case CubaseToolDraw:
+			cubase_icon_draw (cr, 8, width, height, fg_color);
+			break;
+		case CubaseToolLine:
+			cubase_icon_draw (cr, 9, width, height, fg_color);
+			break;
+		case CubaseToolScrub:
+			cubase_icon_draw (cr, 10, width, height, fg_color);
+			break;
+		case CubaseToolColorize:
+			cubase_icon_draw (cr, 11, width, height, fg_color);
 			break;
 		case PsetAdd:
 			icon_add_sign (cr, width, height, fg_color);

@@ -22,6 +22,7 @@ widgets_sources = [
         'ardour_dropdown.cc',
         'ardour_fader.cc',
         'ardour_icon.cc',
+        'cubase_icons.cc',
         'ardour_knob.cc',
         'ardour_spacer.cc',
         'ardour_spinner.cc',
