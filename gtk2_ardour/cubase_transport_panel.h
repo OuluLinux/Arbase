@@ -8,6 +8,8 @@
 
 #include "big_transport_window.h"
 
+class CubaseTransportLocators;
+
 /* The floating transport window of the Classic style. It is a BigTransportWindow (same toggle action, same WM
  * proxy), created by the factory when the Classic style is active. Its content is laid out in named slots, one
  * per section of the spec (6.1 step 1 table). Each later step fills one slot. */
@@ -15,6 +17,7 @@ class CubaseTransportPanel : public BigTransportWindow
 {
 public:
 	CubaseTransportPanel ();
+	void set_session (ARDOUR::Session* s);
 
 	/* The slots (empty boxes until their step fills them). */
 	Gtk::Box& slot_meters ()     { return *_slot_meters; }      /* 6.1 step 5: ASIO/disk bars, activity, master */
@@ -28,6 +31,7 @@ private:
 	Gtk::Box* _slot_meters;
 	Gtk::Box* _slot_recording;
 	Gtk::Box* _slot_locators;
+	CubaseTransportLocators* _locators;
 	Gtk::Box* _slot_times;
 	Gtk::Box* _slot_tempo;
 	Gtk::Box* _slot_markers;
