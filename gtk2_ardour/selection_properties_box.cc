@@ -289,7 +289,8 @@ SelectionPropertiesBox::selection_changed ()
 			} else {
 #ifndef MIXBUS
 				float ui_scale = std::max<float> (1.f, UIConfiguration::instance().get_ui_scale());
-				_region_editor_box.set_size_request (-1, 365 * ui_scale);
+				/* 7.4d: Classic: the piano roll's minimum height must not push the lower zone's divider (it scrolls) */
+				_region_editor_box.set_size_request (-1, cubase_ui_style_active () ? 120 : 365 * ui_scale);
 #endif
 			}
 
