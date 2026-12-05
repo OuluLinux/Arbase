@@ -201,8 +201,15 @@ private:
 		_length.set_session (_editor.session ());
 		_offset.set_session (_editor.session ());
 		if (!_region) {
+			/* 7.4b: nothing selected shows "No object selected" and empty fields, as in Cubase, not the last object */
 			_kind->set_text ("");
 			_name.set_text ("");
+			_name_label.set_text (_("No object selected"));
+			_start.set (timepos_t (), true);
+			_end.set (timepos_t (), true);
+			_length.set_duration (timecnt_t ());
+			_offset.set (timepos_t (), true);
+			_mute.set_active_state (Gtkmm2ext::Off);
 			set_fields_sensitive (false);
 			_updating = false;
 			return;
