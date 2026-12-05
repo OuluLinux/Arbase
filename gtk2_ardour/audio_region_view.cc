@@ -59,6 +59,7 @@
 
 #include "streamview.h"
 #include "audio_region_view.h"
+#include "cubase_clip.h" /* Arbase 5.5b */
 #include "audio_time_axis.h"
 #include "enums_convert.h"
 #include "public_editor.h"
@@ -190,6 +191,11 @@ AudioRegionView::AudioRegionView (const AudioRegionView& other, std::shared_ptr<
 void
 AudioRegionView::init (bool wfd)
 {
+	/* Arbase 5.5b: identifier at the bottom of the clip (Classic style only) */
+	if (!_cubase_identifier) {
+		_cubase_identifier = cubase_clip_identifier_attach (group, audio_region ());
+	}
+
 	// FIXME: Some redundancy here with RegionView::init.  Need to figure out
 	// where order is important and where it isn't...
 
@@ -603,6 +609,7 @@ AudioRegionView::set_height (gdouble height)
 
 	RegionView::set_height (height);
 	pending_peak_data->set_y1 (height);
+	cubase_clip_identifier_place (_cubase_identifier, height); /* Arbase 5.5b */
 
 	RouteTimeAxisView& atv (*(dynamic_cast<RouteTimeAxisView*>(&trackview))); // ick
 	uint32_t nchans = atv.track()->n_channels().n_audio();

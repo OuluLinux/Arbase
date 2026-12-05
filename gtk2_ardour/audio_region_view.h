@@ -177,6 +177,7 @@ protected:
 	std::list<std::pair<samplepos_t, ArdourCanvas::Line*> > feature_lines;
 
 	ArdourCanvas::Rectangle*        fade_in_handle; ///< fade in handle, or 0
+	ArdourCanvas::Text*             _cubase_identifier = 0; ///< Arbase 5.5b: clip identifier (Classic style), or 0
 	ArdourCanvas::Rectangle*        fade_out_handle; ///< fade out handle, or 0
 	ArdourCanvas::Rectangle*        fade_in_trim_handle; ///< fade in trim handle, or 0
 	ArdourCanvas::Rectangle*        fade_out_trim_handle; ///< fade out trim handle, or 0
