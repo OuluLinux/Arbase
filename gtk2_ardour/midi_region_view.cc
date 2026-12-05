@@ -31,6 +31,8 @@
 
 #include <ytkmm/ytkmm.h>
 
+#include "cubase_region_color.h"
+#include "cubase_ui_style.h"
 #include "gtkmm2ext/gtk_ui.h"
 
 #include <sigc++/signal.h>
@@ -565,6 +567,13 @@ MidiRegionView::get_fill_color() const
 		c = UIConfiguration::instance().color (fill_color_name);
 	} else {
 		c = fill_color;
+	}
+
+	if (cubase_ui_style_active ()) {
+		uint32_t cc;
+		if (cubase_region_color (_region, cc)) {
+			c = cc; /* Arbase 5.6: Colorize */
+		}
 	}
 
 	if (_region->transient ()) {

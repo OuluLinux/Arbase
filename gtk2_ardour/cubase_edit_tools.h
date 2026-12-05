@@ -32,6 +32,7 @@ enum CubaseEditTool {
 	CubaseEditTimeWarp, /* runs in Ardour's Grid mode; no own click */
 	CubaseEditLine,   /* runs in Ardour's Draw mode; no own click */
 	CubaseEditScrub,  /* press: move the playhead to the pointer */
+	CubaseEditColorize, /* click a region (or the selection): apply the current colour preset (5.6) */
 };
 
 /* Selects a tool, or CubaseEditNone to leave the tools (the mouse mode is then Object). */

@@ -104,4 +104,33 @@ wait 1
 mcp track_get_info {\"id\":\"488\"}")
 python3 -c "$check_python" "$log" "$RUN/plugin_add.txt" plugin_add || status=1
 
+# 4. Colorize (5.6): the colour is kept in the region's extra XML, and Ctrl+Z removes it. Each run
+#    saves the session, and the saved file is read: colour present after Colorize, gone after undo.
+log_on=$(run_check colorize_on "wait 2
+mcp transport/locate {\"sample\":96000}
+focus
+key shift+o
+wait 1
+mcp session_save {}
+wait 1")
+log_undo=$(run_check colorize_undo "wait 2
+mcp transport/locate {\"sample\":96000}
+focus
+key shift+o
+wait 1
+key ctrl+z
+wait 1
+mcp session_save {}
+wait 1")
+saved_on="$(dirname "$log_on")/work/fixture/fixture.ardour"
+saved_undo="$(dirname "$log_undo")/work/fixture/fixture.ardour"
+n_on=$(grep -c 'color="0x4D8FE0FF"' "$saved_on" 2>/dev/null); n_on=${n_on:-0}
+n_undo=$(grep -c 'color="0x' "$saved_undo" 2>/dev/null); n_undo=${n_undo:-0}
+if [ "$n_on" -ge 1 ] && [ "$n_undo" -eq 0 ]; then
+	echo "PASS colorize: colour in the region's extra XML after Colorize, none after Ctrl+Z"
+else
+	echo "FAIL colorize: colour entries after Colorize=$n_on, after Ctrl+Z=$n_undo"
+	status=1
+fi
+
 exit $status
