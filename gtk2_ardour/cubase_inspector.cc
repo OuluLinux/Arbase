@@ -40,6 +40,7 @@
 #include "public_editor.h"
 #include "route_time_axis.h"
 #include "selection.h"
+#include "cubase_folder.h" /* Arbase 5.10 */
 
 using namespace ARDOUR;
 using namespace ArdourWidgets;
@@ -158,6 +159,7 @@ private:
 	ArdourButton            _solo;
 	Gtk::VBox               _content;
 	std::shared_ptr<Route>  _route;
+	std::shared_ptr<RouteGroup> _folder; /* Arbase 5.10: the folder the selected track is in, or 0 */
 	PBD::ScopedConnectionList _route_connections;
 	bool                    _updating;
 
@@ -202,7 +204,12 @@ private:
 		if (strip ()) {
 			strip ()->set_route (_route);
 		}
-		build_panel (panel_for (_route));
+		_folder = _editor.session () ? cubase_folder_of (*_editor.session (), _route) : std::shared_ptr<RouteGroup> ();
+		if (_folder) {
+			build_folder_panel (); /* Arbase 5.10 */
+		} else {
+			build_panel (panel_for (_route));
+		}
 		_content.show_all ();
 	}
 
@@ -350,6 +357,19 @@ private:
 		if (std::shared_ptr<AutomationControl> pan = _route->pan_azimuth_control ()) {
 			pan->set_value (_pan_adj.get_value (), Controllable::NoGroup);
 		}
+	}
+
+	/* The folder panel (5.10): the folder's Contents (its member tracks) and a NEW Notepad. */
+	void build_folder_panel () {
+		CubaseInspectorSection* contents = manage (new CubaseInspectorSection (_("Contents")));
+		std::vector<std::string> names = cubase_folder_contents (*_folder);
+		for (std::vector<std::string>::const_iterator n = names.begin (); n != names.end (); ++n) {
+			contents->body ().pack_start (*white_label (*n), false, false);
+		}
+		_content.pack_start (*contents, false, false);
+		CubaseInspectorSection* notes = manage (new CubaseInspectorSection (_("Notepad")));
+		notes->add_new (_("Notepad text"));
+		_content.pack_start (*notes, false, false);
 	}
 
 	void build_panel (PanelKind k) {
