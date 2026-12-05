@@ -352,6 +352,16 @@ ARDOUR_UI::show_mixer_prefs ()
 }
 
 void
+ARDOUR_UI::show_metronome_prefs ()
+{
+	/* Arbase 6.5: the Metronome page of the stock preferences (click sounds, levels) */
+	if (rc_option_editor) {
+		show_tabbable (rc_option_editor);
+		rc_option_editor->set_current_page (_("Metronome"));
+	}
+}
+
+void
 ARDOUR_UI::show_plugin_prefs ()
 {
 	if (rc_option_editor) {

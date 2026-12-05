@@ -373,6 +373,7 @@ public:
 
 	void show_ui_prefs ();
 	void show_mixer_prefs ();
+	void show_metronome_prefs (); /* Arbase 6.5: Classic Metronome Setup */
 	void show_plugin_prefs ();
 
 	bool check_audioengine(Gtk::Window&);
