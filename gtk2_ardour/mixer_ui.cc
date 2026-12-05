@@ -77,6 +77,8 @@
 #include "mixer_ui.h"
 #include "mixer_strip.h"
 #include "monitor_section.h"
+#include "cubase_common_panel.h" /* Arbase 8.2c */
+#include "cubase_ui_style.h" /* Arbase 8.2c */
 #include "opts.h"
 #include "plugin_selector.h"
 #include "public_editor.h"
@@ -444,6 +446,12 @@ Mixer_UI::Mixer_UI ()
 	vca_label.show();
 	vca_scroller_base.show();
 	out_packer.show();
+
+	_cubase_common_panel = 0;
+	if (cubase_ui_style_active ()) { /* Arbase 8.2c: Classic common panel at the left of the master strip */
+		_cubase_common_panel = new CubaseCommonPanel ();
+		out_packer.pack_start (*_cubase_common_panel, false, false);
+	}
 	group_display.show();
 	favorite_plugins_display.show();
 
@@ -1319,6 +1327,9 @@ Mixer_UI::set_session (Session* sess)
 
 	if (sess) {
 		_monitor_section.set_session (sess);
+		if (_cubase_common_panel) {
+			_cubase_common_panel->set_session (sess);
+		}
 		_group_tabs->set_session (sess);
 		_application_bar.set_session (_session);
 		if (_plugin_selector) {

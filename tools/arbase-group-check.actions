@@ -1,0 +1,16 @@
+# Arbase 8.2c: a route group from a folder over Audio 1 and MIDI 1 (ctrl+t selects all tracks,
+# shift+g = Tertiary-g = Arbase/arbase-folder-from-selected), then the mixer.
+# Use with: tools/arbase-shots.sh --wm --fixture --mcp --ui-style cubase --actions tools/arbase-group-check.actions ...
+focus
+wait 4
+mcp buses/add {"name":"FX1","type":"audio"}
+wait 4
+mcp track/add_send {"id":"488","targetId":"1117","db":-6}
+wait 3
+key ctrl+t
+wait 2
+key shift+g
+wait 3
+key alt+m
+wait 3
+shot group
