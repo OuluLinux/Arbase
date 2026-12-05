@@ -103,6 +103,7 @@ gtk2_ardour_sources = [
         'cubase_mixer_strip.cc',  # Arbase 8.2 Classic mixer strip row order
         'cubase_common_panel.cc',  # Arbase 8.2c Classic common panel
         'cubase_quantize.cc',
+        'cubase_quantize_setup.cc',  # Arbase 5.7b Quantize Setup dialog
         'cubase_inspector.cc',
         'cubase_ui_style.cc',
         'cuebox_ui.cc',

@@ -105,6 +105,7 @@ CubaseAutoQuantize::capture_done ()
 	if (!_session || !_enabled) {
 		return;
 	}
+	cubase_quantize_follow_meter (_session); /* 5.7b: the Bar base follows the meter at the playhead */
 	set<shared_ptr<Region> > after = midi_regions ();
 	vector<shared_ptr<Region> > fresh;
 	for (auto const& r : after) {
