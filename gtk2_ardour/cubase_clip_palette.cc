@@ -1,6 +1,8 @@
 /*
  * Arbase 7.3: the clip palette. See cubase_clip_palette.h.
  */
+#include <cstdlib>
+
 #include <ytkmm/box.h>
 #include <ytkmm/button.h>
 #include <ytkmm/table.h>

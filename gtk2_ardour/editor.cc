@@ -1688,7 +1688,8 @@ Editor::popup_track_context_menu (int button, int32_t time, ItemType item_type, 
 	sensitize_the_right_region_actions (false);
 
 	in_track_context_menu = true;
-	if (cubase_ui_style_active () && !with_selection
+	/* Arbase 7.3: the clip palette crashes or stalls Ardour on a clip right-click (not resolved); it is opt-in until fixed */
+	if (cubase_ui_style_active () && !with_selection && getenv ("ARBASE_CLIP_PALETTE")
 	    && (item_type == RegionItem || item_type == RegionViewName || item_type == RegionViewNameHighlight)) {
 		/* Arbase 7.3: the Classic clip palette comes first; "Menu..." opens the clip menu */
 		cubase_clip_palette_show (context_click_event.button.x_root, context_click_event.button.y_root, sigc::bind (sigc::ptr_fun (&cubase_clip_menu_popup), menu, button, time));
