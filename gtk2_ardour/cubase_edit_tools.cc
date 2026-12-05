@@ -127,6 +127,9 @@ colorize_region (Editor& editor, RegionView* rv)
 		cubase_set_region_color (*editor.session (), (*i)->region (), c);
 	}
 	editor.commit_reversible_command ();
+	for (RegionSelection::iterator i = rs.begin (); i != rs.end (); ++i) {
+		(*i)->color_handler (); /* Arbase 5.6: repaint the changed regions (color_handler is set_colors) */
+	}
 }
 
 /* Glue: join the region with the region that starts where it ends, on the same track. */
