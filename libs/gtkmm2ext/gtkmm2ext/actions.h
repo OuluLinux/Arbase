@@ -83,6 +83,8 @@ namespace ActionManager {
 
 	LIBGTKMM2EXT_API extern Glib::RefPtr<Gtk::ActionGroup> create_action_group (void * owner, std::string const & group_name);
 	LIBGTKMM2EXT_API extern Glib::RefPtr<Gtk::ActionGroup> get_action_group (std::string const & group_name);
+	/* Arbase 7.1b: true when an action is known by its full name (Group/name) or by its bare name, as a menu file uses it */
+	LIBGTKMM2EXT_API extern bool action_name_exists (std::string const & name);
 
 	LIBGTKMM2EXT_API extern Glib::RefPtr<Gtk::Action> register_action (Glib::RefPtr<Gtk::ActionGroup> group, const char* name, const char* label);
 	LIBGTKMM2EXT_API extern Glib::RefPtr<Gtk::Action> register_action (Glib::RefPtr<Gtk::ActionGroup> group,
