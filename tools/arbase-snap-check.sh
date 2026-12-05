@@ -41,6 +41,15 @@ int main () {
 	cubase_snap_targets_for (CubaseSnapShuffle, m, p, r);
 	expect (!m && !p && !r, "Shuffle behaves as Grid until it is built (see the 5.7 notes)");
 
+	/* snap to zero crossing: the signal 0 -1 -2 1 2 ... crosses between index 1 and 2 (sign change) */
+	float const sig[] = { 0.5f, 0.4f, -0.2f, -0.6f, 0.3f, 0.8f, -0.1f };
+	expect (cubase_nearest_zero_crossing (sig, 7, 0, 10) == 2, "the first crossing after the start is at sample 2");
+	expect (cubase_nearest_zero_crossing (sig, 7, 4, 10) == 4, "a position on a crossing stays put");
+	expect (cubase_nearest_zero_crossing (sig, 7, 5, 0) == 5, "radius 0 and no crossing at the position: the position is kept");
+	expect (cubase_nearest_zero_crossing (sig, 7, 5, 1) == 4, "radius 1 from sample 5 finds the crossing at 4");
+	expect (cubase_nearest_zero_crossing (sig, 7, 6, 10) == 6, "from the end the nearest crossing is at 6 (sample 5 to 6)");
+	expect (cubase_nearest_zero_crossing (sig, 7, 3, 10) == 2, "from sample 3 the crossings at 2 and 4 are both one away; the earlier one (2) wins");
+
 	cubase_remember_snap_type (CubaseSnapCursor);
 	expect (cubase_current_snap_type () == CubaseSnapCursor, "the chosen type is remembered");
 	return fails ? 1 : 0;
