@@ -39,7 +39,13 @@ enum CubaseEditTool {
 void cubase_edit_tool_select (Editor& editor, CubaseEditTool tool);
 
 /* The tool that is active now: the selected one, if the editor is still in its mouse mode. */
-CubaseEditTool cubase_edit_tool_active (Editor& editor);
+CubaseEditTool cubase_edit_tool_active (Editor const& editor);
+
+/* The canvas cursor of the active tool (Arbase 5.6, the tool cursor hook), or 0 when no Cubase tool
+ * is active or the tool has no cursor of its own. */
+namespace Gdk { class Cursor; }
+class MouseCursors;
+Gdk::Cursor* cubase_tool_cursor (Editor const& editor, MouseCursors& cursors);
 
 /* Canvas press handler hook: true when the tool consumed the event. */
 bool cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, ItemType item_type);

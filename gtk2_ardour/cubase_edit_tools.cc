@@ -24,6 +24,7 @@
 
 #include "cubase_edit_tools.h"
 #include "cubase_region_color.h"
+#include "mouse_cursors.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
 #include "ardour/track.h"
@@ -69,12 +70,30 @@ cubase_edit_tool_select (Editor& editor, CubaseEditTool tool)
 }
 
 CubaseEditTool
-cubase_edit_tool_active (Editor& editor)
+cubase_edit_tool_active (Editor const& editor)
 {
 	if (selected == CubaseEditNone) {
 		return CubaseEditNone;
 	}
 	return editor.current_mouse_mode () == mode_for (selected) ? selected : CubaseEditNone;
+}
+
+/* The cursor of each Cubase tool: the Ardour cursor that fits the tool best. The Cubase cursors
+ * themselves are not in the specs, so these are stand-ins. */
+Gdk::Cursor*
+cubase_tool_cursor (Editor const& editor, MouseCursors& cursors)
+{
+	switch (cubase_edit_tool_active (editor)) {
+	case CubaseEditGlue:     return cursors.grabber;
+	case CubaseEditErase:    return cursors.midi_erase;
+	case CubaseEditZoom:     return cursors.zoom_in;
+	case CubaseEditMute:     return cursors.cross_hair;
+	case CubaseEditTimeWarp: return cursors.time_fx;
+	case CubaseEditLine:     return cursors.midi_pencil;
+	case CubaseEditScrub:    return cursors.timebar;
+	case CubaseEditColorize: return cursors.grabber_note;
+	default:                 return nullptr;
+	}
 }
 
 /* The regions a tool acts on, as Cubase does: a press on a region that is already selected acts on
