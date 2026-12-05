@@ -20,7 +20,8 @@ class Table;
 
 /* Adds the Classic Arranger Track List toolbar (5.4a) to the editor's top corner
  * above the track headers. Only used when ui-style is cubase. */
-void cubase_track_list_attach (Editor& editor, Gtk::Table& edit_packer);
+/* Arbase 7.4: the Track List toolbar widget (returned, not attached: it sits above the track headers) */
+Gtk::Widget* cubase_track_list_make (Editor& editor);
 
 /* The Add menu of the empty track area (5.4c), shown on a context-menu click. */
 void cubase_add_track_menu (Editor& editor, GdkEventButton* ev);

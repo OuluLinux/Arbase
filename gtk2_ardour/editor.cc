@@ -524,8 +524,12 @@ Editor::Editor ()
 	/* labels for the time bars */
 	if (cubase_ui_style_active ()) {
 		/* Arbase 5.4a: the ruler labels move one column right; the Track List toolbar takes the corner */
-		edit_packer.attach (time_bars_event_box, 2, 3, 0, 1, FILL, SHRINK, 5, 0);
-		cubase_track_list_attach (*this, edit_packer);
+		/* Arbase 7.4: the Track List toolbar sits above the track headers (Cubase 5), so it shares column 2
+		 * with the ruler labels; column 1 stays empty and takes no width in Classic */
+		Gtk::VBox* head = manage (new Gtk::VBox);
+		head->pack_start (*cubase_track_list_make (*this), false, false);
+		head->pack_start (time_bars_event_box, true, true, 0);
+		edit_packer.attach (*head, 2, 3, 0, 1, FILL, SHRINK, 0, 0);
 	} else {
 		edit_packer.attach (time_bars_event_box,     1, 3, 0, 1,    FILL,        SHRINK,      5, 0);
 	}
