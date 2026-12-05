@@ -48,6 +48,9 @@ namespace ArdourWidgets {
 class LIBWIDGETS_API Tabbable : public Gtkmm2ext::WindowProxy
 {
 public:
+	/* Arbase 7.4b: the bottom pane's starting divider (fraction of the height for the main part). A saved position still wins. */
+	void set_bottom_pane_fraction (float f) { content_bottom_pane.set_divider (0, f); }
+
 	enum PaneLayout {
 		NoPanes      = 0x00, ///< disable all attachment buttons, do not pack any panes or attachments
 		PaneLeft     = 0x01, ///< left side attachment is a resizable pane

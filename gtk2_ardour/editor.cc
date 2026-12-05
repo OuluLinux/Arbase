@@ -563,6 +563,10 @@ Editor::Editor ()
 
 	_bottom_hbox.pack_start (*_properties_box, true, true);
 	_properties_box->show ();
+	if (cubase_ui_style_active ()) {
+		/* 7.4b: Classic: the lower zone starts at about 1/3 of the editor height; a saved divider still wins */
+		set_bottom_pane_fraction (0.33f);
+	}
 
 	/* these are static location signals */
 
