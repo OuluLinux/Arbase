@@ -186,7 +186,8 @@ keys = ('    <Binding key="Tertiary-y" action="Arbase/arbase-mute" group="Arbase
         '    <Binding key="Tertiary-k" action="Arbase/arbase-line-tool" group="Arbase"/>\n'
         '    <Binding key="Tertiary-b" action="Arbase/arbase-line-parabola" group="Arbase"/>\n'
         '    <Binding key="Tertiary-g" action="Arbase/arbase-folder-from-selected" group="Arbase"/>\n'
-        '    <Binding key="Tertiary-e" action="Arbase/arbase-extended-view" group="Arbase"/>\n')
+        '    <Binding key="Tertiary-e" action="Arbase/arbase-extended-view" group="Arbase"/>\n'
+        '    <Binding key="Tertiary-p" action="Common/menu-show-preferences" group="Common"/>\n')
 open(dst, "w", encoding="utf-8").write(text.replace(marker, marker + keys))
 PYKEYS
 fi
@@ -256,8 +257,12 @@ focus_canvas() { xdotool mousemove 800 500 click 1; sleep 1; }
 
 capture() {  # capture <name>: the whole screen (window-id capture failed, see the task file)
 	local f="$OUT/${PREFIX:+$PREFIX-}$1.png"
-	import -window root "$f"
-	echo "captured $f"
+	# 1.9: a capture that hangs (seen with twm and the Preferences window open) must not stall the run
+	if timeout 20 import -window root "$f"; then
+		echo "captured $f"
+	else
+		echo "capture FAILED (import hung or failed, see 1-baseline/9-harness-click-stall.md): $f" >&2
+	fi
 }
 
 # Park the pointer away from the menubar and let the window finish repainting, so that
@@ -304,17 +309,23 @@ capture mixer
 xdotool key alt+m          # back to the Editor
 sleep 2
 
-# Global Preferences is Edit > Preferences (Alt+O opens Session Properties, not this).
-# Coordinates are for the top-left menubar at 1600x1000 with no window manager.
-xdotool mousemove 123 11 click 1      # Edit menu
-sleep 2
-xdotool mousemove 165 643 click 1     # Preferences item (bottom of the Edit menu)
-sleep 4
-xdotool mousemove 63 38 click 1       # Appearance category (UI Style combo lives here)
-sleep 2
-capture preferences
-xdotool key Escape
-sleep 1
+# 1.9: the Edit > Preferences steps use the no-wm coordinates below. Under --wm the first click (123,11) lands on
+# the twm title bar, and the X display stalls. So they run only without the window manager.
+if [ "$WM" -eq 0 ]; then
+	# Global Preferences is Edit > Preferences (Alt+O opens Session Properties, not this).
+	# Coordinates are for the top-left menubar at 1600x1000 with no window manager.
+	xdotool mousemove 123 11 click 1      # Edit menu
+	sleep 2
+	xdotool mousemove 165 643 click 1     # Preferences item (bottom of the Edit menu)
+	sleep 4
+	xdotool mousemove 63 38 click 1       # Appearance category (UI Style combo lives here)
+	sleep 2
+	capture preferences
+	xdotool key Escape
+	sleep 1
+else
+	echo "preferences shot skipped under --wm (1.9: the no-wm coordinates hit the twm title bar)" >&2
+fi
 
 # ---- manifest -----------------------------------------------------------
 {
