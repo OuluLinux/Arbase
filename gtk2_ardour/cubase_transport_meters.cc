@@ -97,8 +97,8 @@ CubaseTransportMeters::connect_engine ()
 bool
 CubaseTransportMeters::update ()
 {
-	/* DSP load is a 0..1 figure from the backend */
-	float load = AudioEngine::instance ()->get_dsp_load ();
+	/* get_dsp_load() is a PERCENT figure (0..100), as in ARDOUR_UI::update_cpu_load: divide by 100 for the bar */
+	float load = AudioEngine::instance ()->get_dsp_load () / 100.0f;
 	if (load < 0.0f) {
 		load = 0.0f;
 	}

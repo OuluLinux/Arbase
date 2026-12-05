@@ -15,6 +15,8 @@
 #include "cubase_transport_locators.h" /* Arbase 6.2 */
 #include "cubase_transport_times.h" /* Arbase 6.3 */
 #include "cubase_transport_meters.h" /* Arbase 6.1 step 5 */
+#include "cubase_transport_markers.h" /* Arbase 6.1 step 5 */
+#include "cubase_transport_tempo.h" /* Arbase 6.1 step 5 */
 
 #include "pbd/i18n.h"
 
@@ -59,6 +61,10 @@ CubaseTransportPanel::CubaseTransportPanel ()
 	left->pack_start (*section (_("Meters (6.1 step 5)"), _slot_meters), true, true);
 
 	_meters = manage (new CubaseTransportMeters);
+	_markers = manage (new CubaseTransportMarkers);
+	_slot_markers->pack_start (*_markers, true, true);
+	_tempo = manage (new CubaseTransportTempo);
+	_slot_tempo->pack_start (*_tempo, true, true);
 	_slot_meters->pack_start (*_meters, true, true);
 	_times = manage (new CubaseTransportTimes);
 	_slot_times->pack_start (*_times, true, true);
@@ -102,4 +108,5 @@ CubaseTransportPanel::set_session (ARDOUR::Session* s)
 	_locators->set_session (s);
 	_times->set_session (s);
 	_meters->set_session (s);
+	_tempo->set_session (s);
 }
