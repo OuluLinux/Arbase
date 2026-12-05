@@ -87,6 +87,7 @@ gtk2_ardour_sources = [
         'cubase_clip.cc',
         'cubase_folder.cc',
         'cubase_folder_row.cc',
+        'cubase_transport_panel.cc',  # Arbase 6.1
         'cubase_quantize.cc',
         'cubase_inspector.cc',
         'cubase_ui_style.cc',

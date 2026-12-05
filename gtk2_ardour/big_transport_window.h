@@ -42,7 +42,7 @@ protected:
 	void on_unmap ();
 	bool on_key_press_event (GdkEventKey*);
 
-private:
+	/* protected (Arbase 6.1): the Classic Transport Panel re-lays it out */
 	TransportControlUI transport_ctrl;
 };
 
