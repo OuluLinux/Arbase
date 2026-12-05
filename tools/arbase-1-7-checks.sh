@@ -133,4 +133,47 @@ else
 	status=1
 fi
 
+# 5. Line tool (5.6): with the Line tool and the Parabola shape, a drag across the shown gain lane of Audio 1
+#    writes the shape into the lane (one command); Ctrl+Z removes the points. The fixture shows that lane.
+#    Saved sessions are read: the gain list with events, the number of points and whether the values rise.
+line_drag=$(run_check line_drag "wait 2
+focus
+key shift+k
+wait 1
+key shift+b
+wait 1
+drag 850 585 1200 555
+wait 1
+mcp session_save {}
+wait 1")
+line_undo=$(run_check line_undo "wait 2
+focus
+key shift+k
+wait 1
+key shift+b
+wait 1
+drag 850 585 1200 555
+wait 1
+key ctrl+z
+wait 1
+mcp session_save {}
+wait 1")
+line_check='
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+lists = [e for e in root.iter("AutomationList") if e.get("automation-id") == "gain" and e.find("events") is not None and (e.find("events").text or "").strip()]
+pts = []
+for e in lists:
+    rows = [l.split() for l in e.find("events").text.strip().splitlines()]
+    vals = [float(r[1]) for r in rows if len(r) >= 2]
+    pts.append(vals[1:-1])  # drop the point before the drag and the end guard point Ardour adds
+n = max((len(p) for p in pts), default=0)
+rise = any(all(p[i] <= p[i + 1] for i in range(len(p) - 1)) for p in pts if len(p) > 2)
+ok = sys.argv[2] == "drag" and n >= 60 and rise or sys.argv[2] == "undo" and n == 0
+print(("PASS" if ok else "FAIL") + " line tool %s: gain events %d, values rise %s" % (sys.argv[2], n, rise))
+sys.exit(0 if ok else 1)
+'
+python3 -c "$line_check" "$(dirname "$line_drag")/work/fixture/fixture.ardour" drag || status=1
+python3 -c "$line_check" "$(dirname "$line_undo")/work/fixture/fixture.ardour" undo || status=1
+
 exit $status

@@ -169,7 +169,9 @@ assert text.count(marker) == 1, "Editor Press block not found"
 keys = ('    <Binding key="Tertiary-y" action="Arbase/arbase-mute" group="Arbase"/>\n'
         '    <Binding key="Tertiary-u" action="Arbase/arbase-erase" group="Arbase"/>\n'
         '    <Binding key="Tertiary-i" action="Arbase/arbase-glue" group="Arbase"/>\n'
-        '    <Binding key="Tertiary-o" action="Arbase/arbase-colorize" group="Arbase"/>\n')
+        '    <Binding key="Tertiary-o" action="Arbase/arbase-colorize" group="Arbase"/>\n'
+        '    <Binding key="Tertiary-k" action="Arbase/arbase-line-tool" group="Arbase"/>\n'
+        '    <Binding key="Tertiary-b" action="Arbase/arbase-line-parabola" group="Arbase"/>\n')
 open(dst, "w", encoding="utf-8").write(text.replace(marker, marker + keys))
 PYKEYS
 fi

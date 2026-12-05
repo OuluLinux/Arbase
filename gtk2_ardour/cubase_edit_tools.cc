@@ -24,6 +24,7 @@
 
 #include "cubase_edit_tools.h"
 #include "cubase_region_color.h"
+#include "cubase_line_shape.h"
 #include "mouse_cursors.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
@@ -62,11 +63,20 @@ mode_for (CubaseEditTool t)
 
 } /* anonymous namespace */
 
+sigc::signal<void>&
+cubase_tool_changed ()
+{
+	static sigc::signal<void> s;
+	return s;
+}
+
 void
 cubase_edit_tool_select (Editor& editor, CubaseEditTool tool)
 {
 	selected = tool;
 	editor.set_mouse_mode (mode_for (tool), true);
+	/* The toolbar buttons follow the tool; the actions change it without a button click. */
+	cubase_tool_changed ().emit ();
 }
 
 CubaseEditTool
@@ -295,6 +305,15 @@ static void action_erase (Editor* e) { if (RegionView* rv = view_for_action (*e)
 static void action_glue (Editor* e) { if (RegionView* rv = view_for_action (*e)) glue_region (*e, rv); }
 static void action_colorize (Editor* e) { if (RegionView* rv = view_for_action (*e)) colorize_region (*e, rv); }
 
+/* Arbase 5.6: the Line tool and its shapes (the Line button's sub-menu uses the same actions). */
+static void action_line_tool (Editor* e) { cubase_edit_tool_select (*e, CubaseEditLine); }
+static void set_line_shape (Editor* e, CubaseLineShape s) { cubase_set_current_line_shape (s); cubase_edit_tool_select (*e, CubaseEditLine); }
+static void action_line_straight (Editor* e) { set_line_shape (e, CubaseLineStraight); }
+static void action_line_parabola (Editor* e) { set_line_shape (e, CubaseLineParabola); }
+static void action_line_sine (Editor* e) { set_line_shape (e, CubaseLineSine); }
+static void action_line_triangle (Editor* e) { set_line_shape (e, CubaseLineTriangle); }
+static void action_line_square (Editor* e) { set_line_shape (e, CubaseLineSquare); }
+
 void
 cubase_register_actions (Editor& editor, void* bindings)
 {
@@ -302,6 +321,12 @@ cubase_register_actions (Editor& editor, void* bindings)
 	ActionManager::register_action (group, "arbase-mute", _("Arbase: Mute region"), sigc::bind (sigc::ptr_fun (action_mute), &editor));
 	ActionManager::register_action (group, "arbase-erase", _("Arbase: Erase region"), sigc::bind (sigc::ptr_fun (action_erase), &editor));
 	ActionManager::register_action (group, "arbase-glue", _("Arbase: Glue region"), sigc::bind (sigc::ptr_fun (action_glue), &editor));
+	ActionManager::register_action (group, "arbase-line-tool", _("Arbase: Line tool"), sigc::bind (sigc::ptr_fun (action_line_tool), &editor));
+	ActionManager::register_action (group, "arbase-line-straight", _("Arbase: Line shape Line"), sigc::bind (sigc::ptr_fun (action_line_straight), &editor));
+	ActionManager::register_action (group, "arbase-line-parabola", _("Arbase: Line shape Parabola"), sigc::bind (sigc::ptr_fun (action_line_parabola), &editor));
+	ActionManager::register_action (group, "arbase-line-sine", _("Arbase: Line shape Sine"), sigc::bind (sigc::ptr_fun (action_line_sine), &editor));
+	ActionManager::register_action (group, "arbase-line-triangle", _("Arbase: Line shape Triangle"), sigc::bind (sigc::ptr_fun (action_line_triangle), &editor));
+	ActionManager::register_action (group, "arbase-line-square", _("Arbase: Line shape Square"), sigc::bind (sigc::ptr_fun (action_line_square), &editor));
 	ActionManager::register_action (group, "arbase-colorize", _("Arbase: Colorize region"), sigc::bind (sigc::ptr_fun (action_colorize), &editor));
 }
 

@@ -6,6 +6,20 @@
 
 #include "cubase_line_shape.h"
 
+static CubaseLineShape current_shape = CubaseLineStraight;
+
+CubaseLineShape
+cubase_current_line_shape ()
+{
+	return current_shape;
+}
+
+void
+cubase_set_current_line_shape (CubaseLineShape shape)
+{
+	current_shape = shape;
+}
+
 double
 cubase_line_shape_value (CubaseLineShape shape, double t)
 {
