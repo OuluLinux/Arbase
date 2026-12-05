@@ -1595,9 +1595,6 @@ cubase_clip_menu_popup (Gtk::Menu* menu, int button, int32_t time)
 void
 Editor::popup_track_context_menu (int button, int32_t time, ItemType item_type, bool with_selection)
 {
-	if (getenv ("ARBASE_TRACE_TOOLS")) {
-		std::cerr << "arbase-popup: item_type " << (int) item_type << " with_selection " << with_selection << " classic " << cubase_ui_style_active () << std::endl;
-	}
 	using namespace Menu_Helpers;
 	Menu* (Editor::*build_menu_function)();
 	Menu *menu;
@@ -1911,7 +1908,11 @@ Editor::add_region_context_items (Menu_Helpers::MenuList& edit_items, std::share
 
 	if (_popup_region_menu_item == 0) {
 		_popup_region_menu_item = new MenuItem (menu_item_name, false);
-		_popup_region_menu_item->set_submenu (*dynamic_cast<Menu*> (ActionManager::get_widget (X_("/PopupRegionMenu"))));
+		/* Arbase 7.3: the Classic menu set (cubase.menus) has no PopupRegionMenu yet; a null submenu crashed Ardour on a region right-click */
+		Menu* region_menu = dynamic_cast<Menu*> (ActionManager::get_widget (X_("/PopupRegionMenu")));
+		if (region_menu) {
+			_popup_region_menu_item->set_submenu (*region_menu);
+		}
 		_popup_region_menu_item->show ();
 	} else {
 		_popup_region_menu_item->set_label (menu_item_name);

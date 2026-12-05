@@ -1,9 +1,6 @@
 /*
  * Arbase 7.3: the clip palette. See cubase_clip_palette.h.
  */
-#include <cstdlib>
-#include <iostream>
-
 #include <ytkmm/box.h>
 #include <ytkmm/button.h>
 #include <ytkmm/table.h>
@@ -134,9 +131,6 @@ ClipPalette* palette = 0;
 void
 cubase_clip_palette_show (int x_root, int y_root, sigc::slot<void> more)
 {
-	if (getenv ("ARBASE_TRACE_TOOLS")) {
-		std::cerr << "arbase-palette: show at " << x_root << "," << y_root << std::endl;
-	}
 	if (!palette) {
 		palette = new ClipPalette ();
 	}
