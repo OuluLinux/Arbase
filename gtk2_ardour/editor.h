@@ -1603,6 +1603,7 @@ protected:
 
 private:
 	friend class DragManager;
+	friend void cubase_folder_rows_sync (Editor&); /* Arbase 5.10b: the folder rows in track_views */
 	friend class EditorRouteGroups;
 	friend class EditorRegions;
 	friend class EditorSections;

@@ -22,6 +22,7 @@
 #include "cubase_quantize.h" /* Arbase 5.7 */
 #include "cubase_project_area.h" /* Arbase 5.5a */
 #include "cubase_folder.h" /* Arbase 5.10 */
+#include "cubase_folder_row.h" /* Arbase 5.10b */
 #include <algorithm>
 #include "ui_config.h"
 #include "ardour/rc_configuration.h"
@@ -401,6 +402,7 @@ public:
 			std::list<std::shared_ptr<ARDOUR::Route> > rs = selected_routes ();
 			if (_editor.session () && !rs.empty ()) {
 				std::shared_ptr<ARDOUR::RouteGroup> g = cubase_folder_create (*_editor.session (), rs);
+				cubase_folder_rows_sync (_editor); /* the folder row (5.10b) */
 				/* select the members, so the Collapse and Expand items act on this folder */
 				TrackViewList tvl;
 				for (TrackViewList::const_iterator v = _editor.get_track_views ().begin (); v != _editor.get_track_views ().end (); ++v) {
@@ -425,6 +427,7 @@ public:
 				mi->signal_activate ().connect ([this, g, collapsed] () {
 					if (_editor.session ()) {
 						cubase_folder_set_collapsed (*_editor.session (), *g, !collapsed);
+					cubase_folder_rows_sync (_editor); /* 5.10b: redisplays, so the members are shown or hidden */
 					}
 				});
 				menu->append (*mi);
