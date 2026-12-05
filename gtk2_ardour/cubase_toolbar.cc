@@ -155,10 +155,10 @@ public:
 		/* the Edit Mode label follows the config, so a key (cycle-edit-mode) also updates it */
 		ARDOUR::Config->ParameterChanged.connect_same_thread (_config_connection, std::bind (&CubaseToolbar::config_changed, this, std::placeholders::_1));
 		/* Snap to Zero Crossing (5.7): NEW. Ardour has no such option; the finder is in cubase_snap.cc, not yet used by the drags. */
-		ArdourButton* zero_x = Gtk::manage (new ArdourButton (_("Zero X"), ArdourButton::default_elements, true));
-		zero_x->set_sensitive (false);
-		set_tooltip (*zero_x, _("Snap to Zero Crossing (NEW, not wired yet)"));
-		pack_start (*zero_x, false, false);
+		_zero_x = Gtk::manage (new ArdourButton (_("Zero X"), ArdourButton::default_elements, true));
+		set_tooltip (*_zero_x, _("Snap to Zero Crossing: region drags land the region's first zero crossing on the drop point"));
+		_zero_x->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_zero_x));
+		pack_start (*_zero_x, false, false);
 
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
@@ -272,6 +272,7 @@ public:
 			_autoscroll->set_active_state (f->get_active() ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		}
 		_snap_toggle->set_active_state (_editor.snap_mode () != Editing::SnapOff ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		_zero_x->set_active_state (cubase_zero_crossing_on () ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		_edit_mode->set_text (edit_mode_label (ARDOUR::Config->get_edit_mode ()));
 		_edit_point->set_text (edit_point_label_now ());
 	}
@@ -360,6 +361,11 @@ public:
 		return popup_entries (ev, labels, actions, 3, _edit_point);
 	}
 
+	void toggle_zero_x () {
+		cubase_set_zero_crossing (!cubase_zero_crossing_on ());
+		sync_states ();
+	}
+
 	void config_changed (std::string const& name) {
 		if (name == "edit-mode") {
 			sync_states ();
@@ -379,7 +385,20 @@ public:
 		}
 		Gtk::SeparatorMenuItem* sep = Gtk::manage (new Gtk::SeparatorMenuItem);
 		menu->append (*sep);
-		Gtk::MenuItem* setup = Gtk::manage (new Gtk::MenuItem (_("Setup... (NEW, not wired yet)")));
+		/* the base: what the values are measured against (see cubase_quantize.h) */
+		for (int b = 0; b < 3; ++b) {
+			CubaseQuantizeBase base = (CubaseQuantizeBase) b;
+			Gtk::MenuItem* bi = Gtk::manage (new Gtk::MenuItem (std::string (_("Base: ")) + cubase_quantize_base_label (base)));
+			bi->signal_activate ().connect ([this, base] () {
+				cubase_set_quantize_base (base);
+				int const q = cubase_current_quantize ();
+				_editor.set_grid_type (grid_type_for_ticks (cubase_quantize_grid_ticks (q)));
+				_quantize->set_text (cubase_quantize_label (q));
+			});
+			menu->append (*bi);
+		}
+		menu->append (*Gtk::manage (new Gtk::SeparatorMenuItem));
+		Gtk::MenuItem* setup = Gtk::manage (new Gtk::MenuItem (_("Setup... (follow-up 5.7b, not built)")));
 		setup->set_sensitive (false);
 		menu->append (*setup);
 		menu->show_all ();
@@ -435,6 +454,7 @@ private:
 	ArdourButton* _quantize;
 	ArdourButton* _edit_mode;
 	ArdourButton* _edit_point;
+	ArdourButton* _zero_x;
 	PBD::ScopedConnection _config_connection;
 
 	void add_tool (Icon icon, std::string const& name, Editing::MouseMode mode) {
