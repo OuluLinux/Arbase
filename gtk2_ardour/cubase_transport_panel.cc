@@ -12,6 +12,7 @@
 #include <ytkmm/label.h>
 
 #include "cubase_transport_panel.h"
+#include "cubase_transport_locators.h" /* Arbase 6.2 */
 
 #include "pbd/i18n.h"
 
@@ -71,6 +72,8 @@ CubaseTransportPanel::CubaseTransportPanel ()
 
 	HBox* bottom = manage (new HBox);
 	bottom->set_spacing (4);
+	_locators = manage (new CubaseTransportLocators);
+	_slot_locators->pack_start (*_locators, true, true);
 	bottom->pack_start (*section (_("Locators and cycle/punch (6.2)"), _slot_locators), true, true);
 	bottom->pack_start (*section (_("Tempo, metronome, sync (6.1 step 5)"), _slot_tempo), false, false);
 
@@ -84,4 +87,11 @@ CubaseTransportPanel::CubaseTransportPanel ()
 		root->pack_start (*all, true, true);
 	}
 	show_all ();
+}
+
+void
+CubaseTransportPanel::set_session (ARDOUR::Session* s)
+{
+	BigTransportWindow::set_session (s);
+	_locators->set_session (s);
 }
