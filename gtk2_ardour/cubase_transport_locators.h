@@ -7,6 +7,7 @@
 
 #include <ytkmm/box.h>
 #include <ytkmm/button.h>
+#include <ytkmm/spinbutton.h>
 
 #include "ardour/location.h"
 #include "ardour/session_handle.h"
@@ -30,8 +31,9 @@ private:
 	ArdourWidgets::ArdourButton _punch_out_button;
 	ArdourWidgets::ArdourButton _go_left_button;
 	ArdourWidgets::ArdourButton _go_right_button;
-	Gtk::Label* _pre_roll_label;
-	Gtk::Label* _post_roll_label;
+	Gtk::SpinButton _pre_roll_spin;  /* seconds; the RC setting preroll-seconds (negative = bars: shown as 0) */
+	Gtk::Label* _post_roll_label;    /* Ardour has no post-roll setting: NEW, not wired */
+	void pre_roll_changed ();
 
 	bool _updating; /* true while the clocks are set from the session, so they do not write back */
 
