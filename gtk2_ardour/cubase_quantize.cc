@@ -12,6 +12,9 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include "ardour/session.h"
+#include "temporal/tempo.h"
+
 #include "cubase_quantize.h"
 
 namespace {
@@ -44,6 +47,11 @@ cubase_quantize_count ()
 
 static CubaseQuantizeBase quantize_base = CubaseQuantizeBar;
 
+/* 5.7b: the length of a bar in ticks and the meter it comes from (4/4 until cubase_quantize_follow_meter) */
+static int64_t bar_ticks = 4 * cubase_quantize_ticks_per_beat;
+static int meter_divisions = 4;
+static int meter_note_value = 4;
+
 CubaseQuantizeBase
 cubase_current_quantize_base ()
 {
@@ -74,7 +82,7 @@ cubase_quantize_length_ticks (int index)
 	Kind kind;
 	split (index, base, kind);
 	/* a straight 1/N note: N of them make a bar (4 beats), or one beat when the base is Beat */
-	int64_t const measure = quantize_base == CubaseQuantizeBeat ? cubase_quantize_ticks_per_beat : 4 * cubase_quantize_ticks_per_beat;
+	int64_t const measure = quantize_base == CubaseQuantizeBeat ? cubase_quantize_ticks_per_beat : bar_ticks;
 	int64_t ticks = measure / base_notes[base];
 	if (kind == Dotted) {
 		ticks = ticks * 3 / 2;
@@ -141,4 +149,27 @@ void
 cubase_set_current_quantize (int index)
 {
 	current_quantize = (index < 0 || index >= cubase_quantize_count ()) ? 4 * 3 : index;
+}
+
+void
+cubase_quantize_follow_meter (ARDOUR::Session* s)
+{
+	if (!s) {
+		return;
+	}
+	/* the meter at the playhead; a bar of d/n is d * 4 / n quarter notes */
+	Temporal::TempoMetric const metric = Temporal::TempoMap::use ()->metric_at (Temporal::timepos_t (s->audible_sample ()));
+	meter_divisions = metric.meter ().divisions_per_bar ();
+	meter_note_value = metric.meter ().note_value ();
+	if (meter_divisions > 0 && meter_note_value > 0) {
+		bar_ticks = (int64_t) meter_divisions * 4 * cubase_quantize_ticks_per_beat / meter_note_value;
+	}
+}
+
+char const*
+cubase_quantize_meter_label ()
+{
+	static char buf[16];
+	snprintf (buf, sizeof (buf), "%d/%d", meter_divisions, meter_note_value);
+	return buf;
 }

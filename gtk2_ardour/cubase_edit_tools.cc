@@ -22,6 +22,7 @@
 #include "audio_region_view.h"
 #include "editor.h"
 #include "mixer_ui.h" /* Arbase 8.3 */
+#include "cubase_quantize_setup.h" /* Arbase 5.7b */
 #include "cubase_mixer_strip.h" /* Arbase 8.3 */
 #include "region_view.h"
 #include "region_selection.h"
@@ -416,12 +417,11 @@ action_extended_view (Editor*)
 	}
 }
 
-/* Arbase 7.2: the Quantize Setup dialog is the 5.7b follow-up; this opens its placeholder (not built) */
+/* Arbase 5.7b: the Quantize Setup dialog (base, value, the meter the Bar base follows) */
 static void
-action_quantize_setup (Editor*)
+action_quantize_setup (Editor* e)
 {
-	ArdourMessageDialog msg (_("Quantize Setup is not yet available in the Classic Arranger style (follow-up 5.7b)."));
-	msg.run ();
+	cubase_quantize_setup_run (e->session ());
 }
 
 void

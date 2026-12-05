@@ -8,6 +8,8 @@
 #ifndef __gtk2_ardour_cubase_quantize_h__
 #define __gtk2_ardour_cubase_quantize_h__
 
+namespace ARDOUR { class Session; }
+
 #include <cstdint>
 
 /* Ticks per quarter note: the same as Temporal::ticks_per_beat. */
@@ -30,6 +32,10 @@ int64_t cubase_quantize_grid_ticks (int index);
 enum CubaseQuantizeBase { CubaseQuantizeBar, CubaseQuantizeBeat, CubaseQuantizeUseValue };
 CubaseQuantizeBase cubase_current_quantize_base ();
 void cubase_set_quantize_base (CubaseQuantizeBase b);
+/* 5.7b: the Bar base follows the meter at the playhead (bar = divisions_per_bar * 4 / note_value quarter notes).
+ * Call with the session before a quantize (the Setup dialog does). 4/4 until then. */
+void cubase_quantize_follow_meter (ARDOUR::Session*);
+char const* cubase_quantize_meter_label ();
 char const* cubase_quantize_base_label (CubaseQuantizeBase b);
 
 /* The entry in use (default 1/16). */
