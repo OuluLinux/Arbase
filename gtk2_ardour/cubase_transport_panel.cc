@@ -17,6 +17,8 @@
 #include "cubase_transport_meters.h" /* Arbase 6.1 step 5 */
 #include "cubase_transport_markers.h" /* Arbase 6.1 step 5 */
 #include "cubase_transport_tempo.h" /* Arbase 6.1 step 5 */
+#include "cubase_transport_master.h" /* Arbase 6.1 master slider */
+#include "cubase_transport_recording.h" /* Arbase 6.1 record modes */
 
 #include "pbd/i18n.h"
 
@@ -64,6 +66,10 @@ CubaseTransportPanel::CubaseTransportPanel ()
 	_markers = manage (new CubaseTransportMarkers);
 	_slot_markers->pack_start (*_markers, true, true);
 	_tempo = manage (new CubaseTransportTempo);
+	_master = manage (new CubaseTransportMaster);
+	_slot_meters->pack_start (*_master, false, false);
+	_recording = manage (new CubaseTransportRecording);
+	_slot_recording->pack_start (*_recording, true, true);
 	_slot_tempo->pack_start (*_tempo, true, true);
 	_slot_meters->pack_start (*_meters, true, true);
 	_times = manage (new CubaseTransportTimes);
@@ -109,4 +115,6 @@ CubaseTransportPanel::set_session (ARDOUR::Session* s)
 	_times->set_session (s);
 	_meters->set_session (s);
 	_tempo->set_session (s);
+	_master->set_session (s);
+	_recording->set_session (s);
 }

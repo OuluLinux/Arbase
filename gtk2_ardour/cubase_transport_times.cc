@@ -4,7 +4,8 @@
  * The primary clock (Bars+Beats by default) and the secondary clock (Seconds by default) are AudioClocks
  * that follow the playhead. Format picks the primary clock's mode: Bars+Beats, Seconds, Timecode or
  * Samples. Swap exchanges the two clocks' modes. Nudge Earlier and Nudge Later reuse the Editor nudge actions.
- * NEW, not wired: the 60 fps format (will not do, see 5.5e) and the position slider.
+ * Position slider: the session from start to end, follows the playhead, and locates when moved.
+ * NEW, not wired: the 60 fps format (will not do, see 5.5e).
  */
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
@@ -13,6 +14,8 @@
 #include "gtkmm2ext/gui_thread.h"
 
 #include "ardour/session.h"
+
+#include <glibmm/main.h>
 
 #include "cubase_transport_times.h"
 
@@ -31,6 +34,9 @@ CubaseTransportTimes::CubaseTransportTimes ()
 	, _swap_button (_("Swap"), ArdourButton::default_elements)
 	, _nudge_back (_("Nudge -"), ArdourButton::default_elements)
 	, _nudge_fwd (_("Nudge +"), ArdourButton::default_elements)
+	, _pos_adj (0.0, 0.0, 1.0, 1.0, 10.0, 0.0)
+	, _position (_pos_adj)
+	, _pos_updating (false)
 {
 	set_spacing (6);
 
@@ -43,7 +49,11 @@ CubaseTransportTimes::CubaseTransportTimes ()
 	_nudge_back.set_related_action (ActionManager::get_action (X_("Editor"), X_("nudge-backward")));
 	_nudge_fwd.set_related_action (ActionManager::get_action (X_("Editor"), X_("nudge-forward")));
 
-	_position_label = manage (new Label (_("Position slider: NEW (not wired)")));
+	_position.set_draw_value (false);
+	_position.set_size_request (160, -1);
+	_pos_adj.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseTransportTimes::position_moved));
+	_position.signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseTransportTimes::position_pressed), false);
+	_pos_timer = Glib::signal_timeout ().connect (sigc::mem_fun (*this, &CubaseTransportTimes::update_position), 200);
 
 	VBox* nudge = manage (new VBox);
 	nudge->set_spacing (2);
@@ -59,7 +69,7 @@ CubaseTransportTimes::CubaseTransportTimes ()
 	pack_start (_primary, false, false);
 	pack_start (*format, false, false);
 	pack_start (_secondary, false, false);
-	pack_start (*_position_label, false, false);
+	pack_start (_position, false, false);
 
 	refresh_format_label ();
 }
@@ -111,4 +121,45 @@ CubaseTransportTimes::refresh_format_label ()
 	case AudioClock::Samples:  _format_button.set_text (_("Samples")); break;
 	case AudioClock::MinSec:   _format_button.set_text (_("Min:Sec")); break;
 	}
+}
+
+bool
+CubaseTransportTimes::update_position ()
+{
+	if (!_session) {
+		return true;
+	}
+	/* the session range may be unset (0): give the slider at least one minute to move over */
+	const double end = std::max (static_cast<double> (_session->current_end_sample ()), 60.0 * _session->sample_rate ());
+	const double pos = static_cast<double> (_session->audible_sample ());
+	_pos_updating = true;
+	_pos_adj.set_upper (end);
+	_pos_adj.set_value (std::min (pos, _pos_adj.get_upper ()));
+	_pos_updating = false;
+	return true;
+}
+
+void
+CubaseTransportTimes::position_moved ()
+{
+	if (_pos_updating || !_session) {
+		return;
+	}
+	_session->request_locate (static_cast<samplepos_t> (_pos_adj.get_value ()));
+}
+
+bool
+CubaseTransportTimes::position_pressed (GdkEventButton* ev)
+{
+	/* a primary click jumps the slider to the pointer, as Cubase does (GTK moves one page instead) */
+	if (ev->button != 1) {
+		return false;
+	}
+	const int w = _position.get_width ();
+	if (w <= 0) {
+		return false;
+	}
+	const double f = std::min (1.0, std::max (0.0, ev->x / static_cast<double> (w)));
+	_pos_adj.set_value (f * _pos_adj.get_upper ());
+	return true;
 }

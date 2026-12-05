@@ -5,7 +5,9 @@
 #define __gtk2_ardour_cubase_transport_times_h__
 
 #include <ytkmm/box.h>
+#include <ytkmm/adjustment.h>
 #include <ytkmm/label.h>
+#include <ytkmm/scale.h>
 
 #include "ardour/session_handle.h"
 
@@ -26,7 +28,14 @@ private:
 	ArdourWidgets::ArdourButton _swap_button;
 	ArdourWidgets::ArdourButton _nudge_back;
 	ArdourWidgets::ArdourButton _nudge_fwd;
-	Gtk::Label* _position_label; /* the position slider: NEW, not wired */
+	Gtk::Adjustment _pos_adj;   /* the position slider: session start to session end, in samples */
+	Gtk::HScale _position;
+	bool _pos_updating;
+	sigc::connection _pos_timer;
+
+	bool update_position ();
+	bool position_pressed (GdkEventButton*);
+	void position_moved ();
 
 	void format_menu ();
 	void set_primary_mode (AudioClock::Mode);
