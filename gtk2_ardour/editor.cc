@@ -2912,6 +2912,14 @@ Editor::setup_toolbar ()
 	ebox_vpacker.pack_start(*spacer, false, false);
 	ebox_vpacker.show();
 
+	/* Arbase 5.8: in the Classic Arranger style the Cubase row replaces the upstream edit row. Every function of
+	 * the row is still reachable by a key or menu action (tools/arbase-toolbar-actions.sh). set_no_show_all keeps
+	 * a later show_all from showing it again. */
+	if (cubase_ui_style_active ()) {
+		toolbar_hbox.set_no_show_all (true);
+		toolbar_hbox.hide ();
+	}
+
 	toolbar_hbox.pack_start (*mode_box, false, false);
 	toolbar_hbox.pack_start (*(manage (new ArdourVSpacer ())), false, false, 3);
 	toolbar_hbox.pack_start (snap_box, false, false);

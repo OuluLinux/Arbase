@@ -21,6 +21,9 @@
 #include "cubase_snap.h" /* Arbase 5.7 */
 #include "cubase_quantize.h" /* Arbase 5.7 */
 #include "ui_config.h"
+#include "ardour/rc_configuration.h"
+#include "ardour/types.h"
+#include <functional>
 #include <memory>
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
@@ -140,6 +143,17 @@ public:
 		set_tooltip (*_quantize, _("Quantize Value"));
 		_quantize->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::quantize_menu), false);
 		pack_start (*_quantize, false, false);
+		/* Edit Mode and Edit Point (Arbase 5.8): drop-downs that run Ardour's set-edit-* and edit-at-* actions */
+		_edit_mode = Gtk::manage (new ArdourButton (_(edit_mode_label (ARDOUR::Config->get_edit_mode ())), ArdourButton::default_elements, false));
+		set_tooltip (*_edit_mode, _("Edit Mode"));
+		_edit_mode->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::edit_mode_menu), false);
+		pack_start (*_edit_mode, false, false);
+		_edit_point = Gtk::manage (new ArdourButton (_(edit_point_label_now ()), ArdourButton::default_elements, false));
+		set_tooltip (*_edit_point, _("Edit Point"));
+		_edit_point->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::edit_point_menu), false);
+		pack_start (*_edit_point, false, false);
+		/* the Edit Mode label follows the config, so a key (cycle-edit-mode) also updates it */
+		ARDOUR::Config->ParameterChanged.connect_same_thread (_config_connection, std::bind (&CubaseToolbar::config_changed, this, std::placeholders::_1));
 		/* Snap to Zero Crossing (5.7): NEW. Ardour has no such option; the finder is in cubase_snap.cc, not yet used by the drags. */
 		ArdourButton* zero_x = Gtk::manage (new ArdourButton (_("Zero X"), ArdourButton::default_elements, true));
 		zero_x->set_sensitive (false);
@@ -237,6 +251,14 @@ public:
 		}
 		m->signal_toggled ().connect (sigc::mem_fun (*this, &CubaseToolbar::sync_states));
 		f->signal_toggled ().connect (sigc::mem_fun (*this, &CubaseToolbar::sync_states));
+		/* the Edit Point label follows the radio actions, so a key (cycle-edit-point) updates it too */
+		static char const* ep_actions[] = { "edit-at-playhead", "edit-at-mouse", "edit-at-selected-marker" };
+		for (char const* name : ep_actions) {
+			Glib::RefPtr<Gtk::RadioAction> ract = Glib::RefPtr<Gtk::RadioAction>::cast_dynamic (ActionManager::get_action (X_("Editor"), name));
+			if (ract) {
+				ract->signal_changed ().connect ([this] (Glib::RefPtr<Gtk::RadioAction> const&) { sync_states (); });
+			}
+		}
 		_actions_connected = true;
 	}
 
@@ -250,6 +272,8 @@ public:
 			_autoscroll->set_active_state (f->get_active() ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		}
 		_snap_toggle->set_active_state (_editor.snap_mode () != Editing::SnapOff ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		_edit_mode->set_text (edit_mode_label (ARDOUR::Config->get_edit_mode ()));
+		_edit_point->set_text (edit_point_label_now ());
 	}
 
 	/* Snap On/Off: the editor's snap mode, Off or Normal. */
@@ -273,6 +297,73 @@ public:
 		menu->show_all ();
 		menu->popup (ev->button, ev->time);
 		return true;
+	}
+
+	static char const* edit_mode_label (ARDOUR::EditMode m) {
+		switch (m) {
+		case ARDOUR::Slide: return "Slide";
+		case ARDOUR::Ripple: return "Ripple";
+		case ARDOUR::Lock: return "Lock";
+		}
+		return "Slide";
+	}
+
+	/* The edit point in use: the checked radio action (also right after a key changed it). */
+	char const* edit_point_label_now () {
+		static char const* names[] = { "edit-at-playhead", "edit-at-mouse", "edit-at-selected-marker" };
+		static char const* labels[] = { "Playhead", "Mouse", "Marker" };
+		for (int i = 0; i < 3; ++i) {
+			Glib::RefPtr<Gtk::Action> act = ActionManager::get_action (X_("Editor"), names[i]);
+			Glib::RefPtr<Gtk::RadioAction> ract = Glib::RefPtr<Gtk::RadioAction>::cast_dynamic (act);
+			if (ract && ract->get_active ()) {
+				return labels[i];
+			}
+		}
+		return "Playhead";
+	}
+
+	/* Runs the Ardour action of a drop-down entry (the same action the keys and menus use). */
+	void run_editor_action (char const* name) {
+		Glib::RefPtr<Gtk::Action> act = ActionManager::get_action (X_("Editor"), name);
+		if (act) {
+			act->activate ();
+		}
+	}
+
+	/* Pops a menu of the entries, each running its action. Returns true when it handled the press. */
+	bool popup_entries (GdkEventButton* ev, char const* const* labels, char const* const* actions, int n, ArdourButton* b) {
+		if (ev->button != 1 && ev->button != 3) {
+			return false;
+		}
+		Gtk::Menu* menu = Gtk::manage (new Gtk::Menu);
+		for (int i = 0; i < n; ++i) {
+			Gtk::MenuItem* mi = Gtk::manage (new Gtk::MenuItem (labels[i]));
+			char const* act = actions[i];
+			mi->signal_activate ().connect ([this, act] () { run_editor_action (act); sync_states (); });
+			menu->append (*mi);
+		}
+		(void) b;
+		menu->show_all ();
+		menu->popup (ev->button, ev->time);
+		return true;
+	}
+
+	bool edit_mode_menu (GdkEventButton* ev) {
+		static char const* labels[] = { "Slide", "Ripple", "Lock" };
+		static char const* actions[] = { "set-edit-slide", "set-edit-ripple", "set-edit-lock" };
+		return popup_entries (ev, labels, actions, 3, _edit_mode);
+	}
+
+	bool edit_point_menu (GdkEventButton* ev) {
+		static char const* labels[] = { "Playhead", "Mouse", "Marker" };
+		static char const* actions[] = { "edit-at-playhead", "edit-at-mouse", "edit-at-selected-marker" };
+		return popup_entries (ev, labels, actions, 3, _edit_point);
+	}
+
+	void config_changed (std::string const& name) {
+		if (name == "edit-mode") {
+			sync_states ();
+		}
 	}
 
 	/* Quantize Value: the 21 entries and a Setup item that is not wired yet. */
@@ -342,6 +433,9 @@ private:
 	ArdourButton* _snap_toggle;
 	ArdourButton* _snap_type;
 	ArdourButton* _quantize;
+	ArdourButton* _edit_mode;
+	ArdourButton* _edit_point;
+	PBD::ScopedConnection _config_connection;
 
 	void add_tool (Icon icon, std::string const& name, Editing::MouseMode mode) {
 		CubaseToolbarButton* b = Gtk::manage (new CubaseToolbarButton (icon, name));
