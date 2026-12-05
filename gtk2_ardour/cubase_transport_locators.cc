@@ -4,9 +4,13 @@
  * Left and right locators are the cycle (loop) range; punch in and out are the punch range. The clocks show
  * and set the session's loop and punch locations, so the editor and the panel always agree. Go-to buttons
  * locate to the left or right locator. The punch buttons reuse the Transport punch actions.
- * Pre-roll and post-roll: NEW widgets, shown as labels for now (the values are not wired yet).
+ * Pre-roll is the RC setting preroll-seconds (a spin button). Post-roll is NEW: Ardour has no post-roll setting.
  */
+#include <algorithm>
+
 #include <ytkmm/label.h>
+
+#include "ardour/rc_configuration.h"
 
 #include "ardour/location.h"
 #include "ardour/session.h"
@@ -67,12 +71,20 @@ CubaseTransportLocators::CubaseTransportLocators ()
 	right->pack_start (_punch_out_clock, false, false);
 	right->pack_start (_punch_out_button, false, false);
 
-	_pre_roll_label = manage (new Label (_("Pre-Roll: NEW (not wired)")));
-	_post_roll_label = manage (new Label (_("Post-Roll: NEW (not wired)")));
+	_pre_roll_spin.set_range (0.0, 60.0);
+	_pre_roll_spin.set_increments (0.5, 5.0);
+	_pre_roll_spin.set_digits (1);
+	_pre_roll_spin.set_value (std::max (0.0f, ARDOUR::Config->get_preroll_seconds ()));
+	_pre_roll_spin.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseTransportLocators::pre_roll_changed));
+	_post_roll_label = manage (new Label (_("Post-Roll: NEW (not wired; Ardour has no setting)")));
 
 	VBox* rolls = manage (new VBox);
 	rolls->set_spacing (2);
-	rolls->pack_start (*_pre_roll_label, false, false);
+	HBox* pre = manage (new HBox);
+	pre->set_spacing (4);
+	pre->pack_start (*manage (new Label (_("Pre-Roll (s)"))), false, false);
+	pre->pack_start (_pre_roll_spin, false, false);
+	rolls->pack_start (*pre, false, false);
 	rolls->pack_start (*_post_roll_label, false, false);
 
 	pack_start (*left, false, false);
@@ -211,4 +223,11 @@ CubaseTransportLocators::go_right ()
 			_session->request_locate (loop->end ().samples ());
 		}
 	}
+}
+
+void
+CubaseTransportLocators::pre_roll_changed ()
+{
+	/* the RC setting is global, not per session: the panel and the preferences share it */
+	ARDOUR::Config->set_preroll_seconds (static_cast<float> (_pre_roll_spin.get_value ()));
 }
