@@ -115,7 +115,12 @@ if [ "$LIVE" -eq 0 ] || [ "$MCP" -eq 1 ]; then
 fi
 
 if [ "$LIVE" -eq 0 ]; then
-	Xvfb "$DISPLAY_NUM" -screen 0 "$SCREEN" -nolisten tcp >/dev/null 2>&1 &
+	# a stale Xvfb on :99 (left by a killed run) makes the next run fail: stop it and clear its lock (task 4.5 / remove check)
+	{ pgrep -f "^Xvfb :99 " | xargs -r kill; } 2>/dev/null || true
+	sleep 1
+	rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
+	mkdir -p "$OUT"
+	Xvfb "$DISPLAY_NUM" -screen 0 "$SCREEN" -nolisten tcp >"$OUT/xvfb.log" 2>&1 &
 	XVFB_PID=$!
 	export DISPLAY="$DISPLAY_NUM"
 	sleep 2
@@ -275,7 +280,8 @@ if [ -n "$ACTIONS" ]; then
 			shot)   sleep 1; capture "$rest" ;;  # shot NAME: capture the screen at this point of the actions
 			capture) capture "$rest" ;;
 			mcp)    "$REPO/tools/arbase-mcp.sh" "$MCP_PORT" $rest >>"$OUT/mcp.log" 2>&1; echo "--- mcp $rest" >>"$OUT/mcp.log"; sleep 1 ;;  # mcp TOOL JSON-ARGS
-			focus)  xdotool windowfocus --sync "$MAIN" 2>/dev/null || true; sleep 1 ;;  # X input focus: no window manager
+			focus)  xdotool windowfocus --sync "$MAIN" 2>/dev/null || true; sleep 1 ;;
+			focusname) w=$(xdotool search --name "$rest" 2>/dev/null | tail -1 || true); [ -n "$w" ] && xdotool windowfocus --sync "$w" 2>/dev/null; sleep 1 ;;  # focusname TITLE: focus the window whose title matches (a dialog without a window manager)  # X input focus: no window manager
 			"") ;;
 			*) echo "unknown action: $verb" >&2 ;;
 		esac
