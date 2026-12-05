@@ -31,6 +31,7 @@ private:
 	LevelMeterHBox* _out_meter;                     /* master bus peak (audio out) */
 	Gtk::Label* _disk_label;
 	ArdourWidgets::FastMeter* _in_bar;             /* sum of record-armed tracks' input peaks, 0..1 */
+	ArdourWidgets::FastMeter* _midi_in_bar;        /* 6.5: record-armed MIDI tracks' input peak (the MIDI meter), 0..1 */
 	sigc::connection _timer;
 	PBD::ScopedConnection _xrun_conn;
 
