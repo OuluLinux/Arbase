@@ -94,6 +94,7 @@ protected:
 class Mixer_UI : public ArdourWidgets::Tabbable, public PBD::ScopedConnectionList, public ARDOUR::SessionHandlePtr, public AxisViewProvider
 {
 public:
+	void cubase_extended_toggled (); /* Arbase 8.3: applies the Extended view to all strips */
 	static Mixer_UI* instance();
 	~Mixer_UI();
 

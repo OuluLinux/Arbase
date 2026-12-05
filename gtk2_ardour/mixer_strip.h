@@ -164,6 +164,9 @@ public:
 protected:
 	friend class Mixer_UI;
 	void set_packed (bool yn);
+
+	/* Arbase 8.3: show or hide the processor box (inserts, sends, EQ) in the Classic style */
+	void cubase_show_extended (bool yn);
 	bool packed () { return _packed; }
 
 	void set_stuff_from_route ();
