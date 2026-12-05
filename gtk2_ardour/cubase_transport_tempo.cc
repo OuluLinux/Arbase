@@ -40,7 +40,7 @@ CubaseTransportTempo::CubaseTransportTempo ()
 	pack_start (*row, false, false);
 	pack_start (_tempo_label, false, false);
 	pack_start (_meter_label, false, false);
-	pack_start (*manage (new Label (_("Fixed Tempo / Tempo Track, Precount: NEW (not wired)"))), false, false);
+	pack_start (*manage (new Label (_("Fixed Tempo / Tempo Track: NEW (not wired, follow-up 6.5)"))), false, false);
 
 	_tempo_label.set_alignment (0.0, 0.5);
 	_meter_label.set_alignment (0.0, 0.5);

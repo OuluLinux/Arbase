@@ -4,7 +4,7 @@
  * DSP: the engine's DSP load (AudioEngine::get_dsp_load) on a bar. The overload LED latches on an engine
  * xrun (AudioEngine::Xrun). Click it to clear. Disk: the LED latches on a disk overrun or underrun
  * (DiskWriter::Overrun, DiskReader::Underrun); the disk load figure itself is NEW (not wired). Audio out:
- * the master bus level meter. Audio and MIDI inputs and the master slider are NEW placeholders.
+ * the master bus level meter. In: the sum of the record-armed tracks' input peaks (a sum, not a bus meter).
  */
 #include <ytkmm/box.h>
 
@@ -12,6 +12,10 @@
 #include "ardour/disk_reader.h"
 #include "ardour/disk_writer.h"
 #include "ardour/session.h"
+#include "ardour/route.h"
+#include "ardour/track.h"
+#include "ardour/types.h"
+#include "ardour/meter.h"
 
 #include "gtkmm2ext/gui_thread.h"
 
@@ -53,7 +57,12 @@ CubaseTransportMeters::CubaseTransportMeters ()
 	pack_start (*manage (new Label (_("Audio out"))), false, false);
 	_out_meter = manage (new LevelMeterHBox (0));
 	pack_start (*_out_meter, false, false);
-	pack_start (*manage (new Label (_("MIDI and audio in, master slider: NEW (not wired)"))), false, false);
+	_in_bar = manage (new FastMeter (0, 8, FastMeter::Horizontal, 120));
+	HBox* in_row = manage (new HBox);
+	in_row->set_spacing (4);
+	in_row->pack_start (*manage (new Label (_("In"))), false, false);
+	in_row->pack_start (*_in_bar, true, true);
+	pack_start (*in_row, false, false);
 
 	_timer = Glib::signal_timeout ().connect (sigc::mem_fun (*this, &CubaseTransportMeters::update), 100);
 }
@@ -106,6 +115,20 @@ CubaseTransportMeters::update ()
 		load = 1.0f;
 	}
 	_dsp_bar->set (load);
+
+	/* input: the sum of the record-armed tracks' peak levels (channel 1; the track meter point decides input or output), clamped to the bar */
+	float in = 0.0f;
+	if (_session) {
+		std::shared_ptr<RouteList const> routes = _session->get_routes ();
+		for (auto const& r : *routes) {
+			std::shared_ptr<Track> t = std::dynamic_pointer_cast<Track> (r);
+			if (!t || !t->rec_enable_control () || t->rec_enable_control ()->get_value () < 0.5 || !t->peak_meter ()) {
+				continue;
+			}
+			in += t->peak_meter ()->meter_level (0, MeterPeak);
+		}
+	}
+	_in_bar->set (std::min (1.0f, std::max (0.0f, in)));
 	return true;
 }
 

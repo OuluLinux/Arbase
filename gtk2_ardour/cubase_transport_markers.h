@@ -15,6 +15,9 @@ class CubaseTransportMarkers : public Gtk::VBox, public ARDOUR::SessionHandlePtr
 {
 public:
 	CubaseTransportMarkers ();
+
+private:
+	void goto_mark (int nth);
 };
 
 #endif /* __gtk2_ardour_cubase_transport_markers_h__ */
