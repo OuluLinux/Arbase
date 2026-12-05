@@ -23,6 +23,8 @@
  */
 
 #ifdef WAF_BUILD
+#include "cubase_menus.h" /* Arbase 7.1 */
+#include "cubase_ui_style.h" /* Arbase 7.1 */
 #include "gtk2ardour-config.h"
 #endif
 
@@ -115,7 +117,13 @@ ARDOUR_UI::we_have_dependents ()
 
 	/* all actions are defined */
 
-	ActionManager::load_menus (ARDOUR_COMMAND_LINE::menus_file);
+	if (cubase_ui_style_active ()) {
+		/* Arbase 7.1: the Classic menu bar (cubase.menus, from MENUBAR.md) */
+		cubase_register_menu_stubs ();
+		ActionManager::load_menus ("cubase.menus");
+	} else {
+		ActionManager::load_menus (ARDOUR_COMMAND_LINE::menus_file);
+	}
 
 	/* catch up on parameters */
 
