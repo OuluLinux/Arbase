@@ -63,6 +63,8 @@
 #include "editor.h"
 #include "cubase_edit_tools.h" /* Arbase 5.6 */
 #include "cubase_ui_style.h" /* Arbase 5.6 */
+#include "cubase_line_drag.h" /* Arbase 5.6 */
+#include "cubase_line_shape.h" /* Arbase 5.6 */
 #include "time_axis_view.h"
 #include "audio_time_axis.h"
 #include "audio_region_view.h"
@@ -1132,6 +1134,10 @@ Editor::button_press_handler_1 (ArdourCanvas::Item* item, GdkEvent* event, ItemT
 		case AutomationTrackItem:
 			{
 				AutomationTimeAxisView* atv = static_cast<AutomationTimeAxisView*> (item->get_data ("trackview"));
+				if (atv && cubase_ui_style_active () && cubase_edit_tool_active (*this) == CubaseEditLine) { /* Arbase 5.6 */
+					_drags->set (new CubaseLineDrag (*this, atv->base_item (), cubase_current_line_shape ()), event);
+					break;
+				}
 				if (atv) {
 					_drags->set (new AutomationDrawDrag (*this, nullptr, atv->base_item(), false, Temporal::AudioTime,
 					                                     [&](GdkEvent* ev, timepos_t const & pos) { return rb_click (ev, pos); }), event);
