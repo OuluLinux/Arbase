@@ -28,6 +28,7 @@
 #include "mouse_cursors.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
+#include "gtkmm2ext/bindings.h" /* Arbase 6.1 */
 #include "ardour/track.h"
 #include "ardour/route.h"
 
@@ -317,6 +318,17 @@ static void action_line_square (Editor* e) { set_line_shape (e, CubaseLineSquare
 void
 cubase_register_actions (Editor& editor, void* bindings)
 {
+
+	/* Arbase 6.1: the Cubase key set has no visual states on F-keys. In the Classic style F2 shows and
+	 * hides the Transport Panel (the Window menu's Transport Controls toggle) instead of goto-visual-state-2.
+	 * The stock style keeps its own bindings. */
+	Bindings* editor_keys = Bindings::get_bindings (X_("Editor"));
+	Bindings* global_keys = Bindings::get_bindings (X_("Global"));
+	KeyboardKey f2;
+	if (editor_keys && global_keys && KeyboardKey::make_key (X_("F2"), f2)) {
+		editor_keys->remove (Bindings::Press, X_("Editor/goto-visual-state-2"));
+		global_keys->replace (f2, Bindings::Press, X_("Window/toggle-big-transport"));
+	}
 	Glib::RefPtr<Gtk::ActionGroup> group = ActionManager::create_action_group (bindings, X_("Arbase"));
 	ActionManager::register_action (group, "arbase-mute", _("Arbase: Mute region"), sigc::bind (sigc::ptr_fun (action_mute), &editor));
 	ActionManager::register_action (group, "arbase-erase", _("Arbase: Erase region"), sigc::bind (sigc::ptr_fun (action_erase), &editor));
