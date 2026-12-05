@@ -25,6 +25,10 @@
 #include "cubase_edit_tools.h"
 #include "cubase_region_color.h"
 #include "cubase_line_shape.h"
+#include "ardour_message.h" /* Arbase 7.2: the quantize placeholder */
+#include "cubase_folder.h" /* Arbase 7.2 */
+#include "cubase_folder_row.h" /* Arbase 7.2 */
+#include "route_time_axis.h" /* Arbase 7.2 */
 #include "cubase_postroll.h" /* Arbase 6.2 */
 #include "mouse_cursors.h"
 #include "editing.h"
@@ -78,6 +82,14 @@ cubase_edit_tool_select (Editor& editor, CubaseEditTool tool)
 	selected = tool;
 	editor.set_mouse_mode (mode_for (tool), true);
 	/* The toolbar buttons follow the tool; the actions change it without a button click. */
+	cubase_tool_changed ().emit ();
+}
+
+void
+cubase_edit_mouse_mode (Editor& editor, Editing::MouseMode mode)
+{
+	selected = CubaseEditNone;
+	editor.set_mouse_mode (mode, true);
 	cubase_tool_changed ().emit ();
 }
 
@@ -316,6 +328,46 @@ static void action_line_sine (Editor* e) { set_line_shape (e, CubaseLineSine); }
 static void action_line_triangle (Editor* e) { set_line_shape (e, CubaseLineTriangle); }
 static void action_line_square (Editor* e) { set_line_shape (e, CubaseLineSquare); }
 
+/* Arbase 7.2: one action per Cubase tool (keys 1-0 in cubase.keys.in, to verify). Object, Range, Split and Draw use
+ * Ardour's own mouse modes; the others use the tool selector above. */
+static void action_tool_object (Editor* e) { cubase_edit_mouse_mode (*e, Editing::MouseObject); }
+static void action_tool_range (Editor* e) { cubase_edit_mouse_mode (*e, Editing::MouseRange); }
+static void action_tool_split (Editor* e) { cubase_edit_mouse_mode (*e, Editing::MouseCut); }
+static void action_tool_draw (Editor* e) { cubase_edit_mouse_mode (*e, Editing::MouseDraw); }
+static void action_tool_glue (Editor* e) { cubase_edit_tool_select (*e, CubaseEditGlue); }
+static void action_tool_erase (Editor* e) { cubase_edit_tool_select (*e, CubaseEditErase); }
+static void action_tool_zoom (Editor* e) { cubase_edit_tool_select (*e, CubaseEditZoom); }
+static void action_tool_mute (Editor* e) { cubase_edit_tool_select (*e, CubaseEditMute); }
+static void action_tool_timewarp (Editor* e) { cubase_edit_tool_select (*e, CubaseEditTimeWarp); }
+static void action_tool_scrub (Editor* e) { cubase_edit_tool_select (*e, CubaseEditScrub); }
+static void action_tool_colorize (Editor* e) { cubase_edit_tool_select (*e, CubaseEditColorize); }
+
+/* Arbase 7.2: the selected tracks become a folder (the 5.10 folder, as the toolbar's Folder menu does) */
+static void
+action_folder_from_selected (Editor* e)
+{
+	std::list<std::shared_ptr<Route> > rs;
+	TrackSelection const& ts = e->get_selection ().tracks;
+	for (TrackSelection::const_iterator i = ts.begin (); i != ts.end (); ++i) {
+		RouteTimeAxisView* rtav = dynamic_cast<RouteTimeAxisView*> (*i);
+		if (rtav && !rtav->route ()->is_master () && !rtav->route ()->is_monitor ()) {
+			rs.push_back (rtav->route ());
+		}
+	}
+	if (e->session () && !rs.empty ()) {
+		cubase_folder_create (*e->session (), rs);
+		cubase_folder_rows_sync (*e);
+	}
+}
+
+/* Arbase 7.2: the Quantize Setup dialog is the 5.7b follow-up; this opens its placeholder (not built) */
+static void
+action_quantize_setup (Editor*)
+{
+	ArdourMessageDialog msg (_("Quantize Setup is not yet available in the Classic Arranger style (follow-up 5.7b)."));
+	msg.run ();
+}
+
 void
 cubase_register_actions (Editor& editor, void* bindings)
 {
@@ -342,5 +394,18 @@ cubase_register_actions (Editor& editor, void* bindings)
 	ActionManager::register_action (group, "arbase-line-triangle", _("Arbase: Line shape Triangle"), sigc::bind (sigc::ptr_fun (action_line_triangle), &editor));
 	ActionManager::register_action (group, "arbase-line-square", _("Arbase: Line shape Square"), sigc::bind (sigc::ptr_fun (action_line_square), &editor));
 	ActionManager::register_action (group, "arbase-colorize", _("Arbase: Colorize region"), sigc::bind (sigc::ptr_fun (action_colorize), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-object", _("Arbase tool: Object"), sigc::bind (sigc::ptr_fun (action_tool_object), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-range", _("Arbase tool: Range"), sigc::bind (sigc::ptr_fun (action_tool_range), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-split", _("Arbase tool: Split"), sigc::bind (sigc::ptr_fun (action_tool_split), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-glue", _("Arbase tool: Glue"), sigc::bind (sigc::ptr_fun (action_tool_glue), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-erase", _("Arbase tool: Erase"), sigc::bind (sigc::ptr_fun (action_tool_erase), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-zoom", _("Arbase tool: Zoom"), sigc::bind (sigc::ptr_fun (action_tool_zoom), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-mute", _("Arbase tool: Mute"), sigc::bind (sigc::ptr_fun (action_tool_mute), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-timewarp", _("Arbase tool: Time Warp"), sigc::bind (sigc::ptr_fun (action_tool_timewarp), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-draw", _("Arbase tool: Draw"), sigc::bind (sigc::ptr_fun (action_tool_draw), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-scrub", _("Arbase tool: Scrub"), sigc::bind (sigc::ptr_fun (action_tool_scrub), &editor));
+	ActionManager::register_action (group, "arbase-select-tool-colorize", _("Arbase tool: Colorize"), sigc::bind (sigc::ptr_fun (action_tool_colorize), &editor));
+	ActionManager::register_action (group, "arbase-folder-from-selected", _("Arbase: Folder from selected tracks"), sigc::bind (sigc::ptr_fun (action_folder_from_selected), &editor));
+	ActionManager::register_action (group, "arbase-quantize-setup", _("Arbase: Quantize Setup"), sigc::bind (sigc::ptr_fun (action_quantize_setup), &editor));
 }
 

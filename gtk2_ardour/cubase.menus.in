@@ -178,7 +178,7 @@
         <separator/>
         <menuitem action='cubase-new-project-add-track-arranger'/>
         <menuitem action='newaux'/>
-        <menuitem action='cubase-new-project-add-track-folder'/>
+        <menuitem action='arbase-folder-from-selected'/>
         <menuitem action='cubase-new-project-add-track-group-channel'/>
         <menuitem action='cubase-new-project-add-track-marker'/>
         <menuitem action='cubase-new-project-add-track-ruler'/>
@@ -286,7 +286,7 @@
       <separator/>
       <menuitem action='quantize-region'/>
       <menuitem action='cubase-new-midi-iterative-quantize'/>
-      <menuitem action='cubase-new-midi-quantize-setup-dot-dot-dot'/>
+      <menuitem action='arbase-quantize-setup'/>
       <menu name='advanced-quantize' action='cubase-menu-midi-advanced-quantize'>
         <menuitem action='cubase-new-midi-advanced-quantize-quantize-lengths'/>
         <menuitem action='cubase-new-midi-advanced-quantize-quantize-ends'/>
