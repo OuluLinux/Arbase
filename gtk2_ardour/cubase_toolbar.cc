@@ -17,6 +17,10 @@
 
 #include "cubase_toolbar.h"
 #include "cubase_edit_tools.h" /* Arbase 5.6 */
+#include "cubase_line_shape.h" /* Arbase 5.6 */
+#include <memory>
+#include <ytkmm/menu.h>
+#include <ytkmm/menuitem.h>
 #include "cubase_ui_style.h"
 #include "editing.h"
 #include "editor.h"
@@ -105,6 +109,7 @@ public:
 		add_cubase_tool (CubaseToolMute, _("Mute"), CubaseEditMute);
 		add_cubase_tool (CubaseToolTimeWarp, _("Time Warp"), CubaseEditTimeWarp);
 		add_cubase_tool (CubaseToolLine, _("Line"), CubaseEditLine);
+		attach_line_shape_menu (_cubase_tools.back ().first); /* Arbase 5.6: right click picks the shape */
 		add_cubase_tool (CubaseToolScrub, _("Play / Scrub"), CubaseEditScrub);
 		add_cubase_tool (CubaseToolColorize, _("Colorize"), CubaseEditColorize);
 		ArdourButton* pitch = Gtk::manage (new ArdourButton (_("Pitch"), ArdourButton::default_elements, false));
@@ -131,6 +136,7 @@ public:
 		/* the edit-tool buttons follow the Editor's mouse mode, both ways:
 		 * a click calls set_mouse_mode(), and every mode change (keys, menus) emits MouseModeChanged */
 		_editor.MouseModeChanged.connect_same_thread (_mode_connection, sigc::mem_fun (*this, &CubaseToolbar::sync_tools));
+		cubase_tool_changed ().connect (sigc::mem_fun (*this, &CubaseToolbar::sync_tools));
 		sync_tools ();
 	}
 
@@ -155,6 +161,37 @@ public:
 		_cubase_tools.push_back (std::make_pair (b, tool));
 		b->signal_clicked.connect (sigc::bind (sigc::mem_fun (*this, &CubaseToolbar::select_cubase_tool), tool));
 		pack_start (*b, false, false);
+	}
+
+	/* Right click on the Line button opens the shape sub-menu (Line, Parabola, Sine, Triangle, Square).
+	 * A shape choice selects the Line tool with that shape. The left click still selects the tool. */
+	void attach_line_shape_menu (CubaseToolbarButton* b) {
+		std::shared_ptr<Gtk::Menu> menu (new Gtk::Menu);
+		struct Item { const char* label; CubaseLineShape shape; };
+		const Item items[] = {
+			{ _("Line"), CubaseLineStraight },
+			{ _("Parabola"), CubaseLineParabola },
+			{ _("Sine"), CubaseLineSine },
+			{ _("Triangle"), CubaseLineTriangle },
+			{ _("Square"), CubaseLineSquare },
+		};
+		for (Item const& it : items) {
+			Gtk::MenuItem* mi = Gtk::manage (new Gtk::MenuItem (it.label));
+			CubaseLineShape s = it.shape;
+			mi->signal_activate ().connect ([this, s] () {
+				cubase_set_current_line_shape (s);
+				cubase_edit_tool_select (_editor, CubaseEditLine);
+			});
+			menu->append (*mi);
+		}
+		b->signal_button_press_event ().connect ([menu] (GdkEventButton* ev) {
+			if (ev->button != 3) {
+				return false;
+			}
+			menu->show_all ();
+			menu->popup (ev->button, ev->time);
+			return true;
+		}, false);
 	}
 
 	void select_cubase_tool (CubaseEditTool tool) {

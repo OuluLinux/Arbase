@@ -63,11 +63,20 @@ mode_for (CubaseEditTool t)
 
 } /* anonymous namespace */
 
+sigc::signal<void>&
+cubase_tool_changed ()
+{
+	static sigc::signal<void> s;
+	return s;
+}
+
 void
 cubase_edit_tool_select (Editor& editor, CubaseEditTool tool)
 {
 	selected = tool;
 	editor.set_mouse_mode (mode_for (tool), true);
+	/* The toolbar buttons follow the tool; the actions change it without a button click. */
+	cubase_tool_changed ().emit ();
 }
 
 CubaseEditTool

@@ -10,6 +10,7 @@
 #ifndef __gtk2_ardour_cubase_edit_tools_h__
 #define __gtk2_ardour_cubase_edit_tools_h__
 
+#include <sigc++/signal.h>
 #include "editor_items.h"
 
 class Editor;
@@ -37,6 +38,9 @@ enum CubaseEditTool {
 
 /* Selects a tool, or CubaseEditNone to leave the tools (the mouse mode is then Object). */
 void cubase_edit_tool_select (Editor& editor, CubaseEditTool tool);
+
+/* Emitted after the tool changes, by any path (toolbar buttons, actions, keys). Arbase 5.6. */
+sigc::signal<void>& cubase_tool_changed ();
 
 /* The tool that is active now: the selected one, if the editor is still in its mouse mode. */
 CubaseEditTool cubase_edit_tool_active (Editor const& editor);

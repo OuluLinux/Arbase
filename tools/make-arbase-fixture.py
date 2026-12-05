@@ -161,6 +161,15 @@ def main():
                 '%s    </Playlist>\n' % (AUDIO_PLAYLIST_ID, 88 + ID_OFFSET, audio_region(SUPERCLOCK_PER_SEC)))  # 1 s
     text = text.replace('  </Playlists>', playlist + '  </Playlists>', 1)
 
+    # 4. the gain lane of the audio route is shown (Arbase 5.6 Line-tool check). The lane's GUI state id
+    #    is "automation <gain control id>" (AutomationTimeAxisView::state_id, the control branch). The
+    #    gain control of the audio route has id 509 when the session loads (traced: the three gain lanes
+    #    were 42, 109 and 509). The lane is then at a known height, so a check can drag across it.
+    assert text.count('      <GUIObjectState>\n') == 1
+    text = text.replace('      <GUIObjectState>\n',
+                        '      <GUIObjectState>\n'
+                        '        <Object id="automation 509" height="60" visible="1"/>\n', 1)
+
     with open(os.path.join(out, "%s.ardour" % SESSION_NAME), "w", encoding="utf-8") as f:
         f.write(text)
     print(os.path.join(out, "%s.ardour" % SESSION_NAME))
