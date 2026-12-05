@@ -61,17 +61,17 @@
     <Color name="widget:ruddy" value="abb1b8ff"/>  <!--gtk_track_header_selected,  gtk_processor_prefader-->
     <Color name="cubase:info bg" value="000000ff"/>  <!-- Arbase: Info Line: black background (cubase5_main_window.md, Info Line) -->
     <Color name="cubase:info text" value="ffffffff"/>  <!-- Arbase: Info Line: white text (cubase5_main_window.md, Info Line) -->
-    <Color name="cubase:grid major" value="8c8c8cff"/>  <!-- Arbase: light project area, grey grid (cubase5_main_window.md, Project Area); value to verify -->
-    <Color name="cubase:grid minor" value="a6a6a6ff"/>  <!-- Arbase: grid; value to verify -->
-    <Color name="cubase:grid micro" value="c8c8c8ff"/>  <!-- Arbase: grid; value to verify -->
-    <Color name="cubase:track base" value="e4e4e4ff"/>  <!-- Arbase: light project area background; key choice to verify in 5.5 -->
+    <Color name="cubase:grid major" value="4f5661ff"/>  <!-- Arbase: light project area, grey grid (cubase5_main_window.md, Project Area); value to verify -->
+    <Color name="cubase:grid minor" value="3d434cff"/>  <!-- Arbase: grid; value to verify -->
+    <Color name="cubase:grid micro" value="343a42ff"/>  <!-- Arbase: grid; value to verify -->
+    <Color name="cubase:track base" value="2b2f36ff"/>  <!-- Arbase: dark project area (user feedback 7.4, 2026-12-05); the Cubase 5 spec note said light, to verify in 5.5 -->
     <Color name="cubase:active toggle" value="ff8c1aff"/>  <!-- Arbase: active toggles orange (cubase5_main_window.md, Constrain Delay Compensation); value to verify -->
     <Color name="cubase:loop" value="1e64ffff"/>  <!-- Arbase: valid loop range is blue (cubase5_main_window.md, Project Area) -->
     <Color name="cubase:audio type" value="2f6fd6ff"/>  <!-- Arbase: audio track type colour blue (cubase5_main_window.md, Track List); value to verify -->
   </Colors>
   <ColorAliases>
     <ColorAlias name="active crossfade" alias="neutral:foreground"/>
-    <ColorAlias name="arrange base" alias="neutral:foreground"/>
+    <ColorAlias name="arrange base" alias="theme:bg"/>  <!-- Arbase 7.4: dark canvas behind the tracks, was neutral:foreground (light); the translucent track bases showed it -->
     <ColorAlias name="arrangement marker bar" alias="neutral:backgroundest"/>
     <ColorAlias name="arrangement rect" alias="widget:blue"/>
     <ColorAlias name="arrangement rect alt" alias="widget:blue darker"/>
@@ -256,7 +256,7 @@
     <ColorAlias name="midi patch change outline" alias="neutral:foreground"/>
     <ColorAlias name="midi sysex fill" alias="theme:contrasting"/>
     <ColorAlias name="midi sysex outline" alias="theme:contrasting alt"/>
-    <ColorAlias name="midi track base" alias="theme:contrasting clock"/>
+    <ColorAlias name="midi track base" alias="widget:green darker"/>  <!-- Arbase 7.4: dark, was white -->
     <ColorAlias name="mixer strip button: fill" alias="widget:bg"/>
     <ColorAlias name="mixer strip button: fill active" alias="theme:bg1"/>
     <ColorAlias name="mixer strip button: led active" alias="alert:green"/>
@@ -313,10 +313,10 @@
     <ColorAlias name="piano key black" alias="neutral:background2"/>
     <ColorAlias name="piano key highlight" alias="alert:ruddy"/>
     <ColorAlias name="piano key white" alias="neutral:foreground2"/>
-    <ColorAlias name="piano roll black" alias="theme:contrasting selection"/>
+    <ColorAlias name="piano roll black" alias="neutral:background"/>  <!-- Arbase 7.4: dark, was light grey -->
     <ColorAlias name="piano roll black outline" alias="neutral:backgroundest"/>
     <ColorAlias name="piano roll offkey" alias="neutral:midground"/>
-    <ColorAlias name="piano roll white" alias="theme:contrasting clock"/>
+    <ColorAlias name="piano roll white" alias="widget:green"/>  <!-- Arbase 7.4: dark, was white -->
     <ColorAlias name="pinrouting custom: led active" alias="alert:ruddy"/>
     <ColorAlias name="pinrouting sidechain: led active" alias="alert:green"/>
     <ColorAlias name="play head" alias="theme:contrasting clock"/>
