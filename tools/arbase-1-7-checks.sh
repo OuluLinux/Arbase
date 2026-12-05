@@ -176,4 +176,18 @@ sys.exit(0 if ok else 1)
 python3 -c "$line_check" "$(dirname "$line_drag")/work/fixture/fixture.ardour" drag || status=1
 python3 -c "$line_check" "$(dirname "$line_undo")/work/fixture/fixture.ardour" undo || status=1
 
+# 6. Colorize redraw (5.6): the open editor shows the colour right after Colorize. The shot is taken
+#    in the middle of the actions (shot NAME), after the action. Blue: the blue channel is well above the red.
+live_out="$RUN/colorize_live"
+timeout 400 "$REPO/tools/arbase-shots.sh" --wm --fixture --mcp --ui-style cubase \
+	--actions <(printf 'wait 2\nmcp transport/locate {"sample":96000}\nfocus\nkey shift+o\nwait 2\nshot after\nwait 1\n') \
+	--prefix colorize_live --out "$live_out" >"$RUN/colorize_live.run" 2>&1
+px=$(magick "$live_out/colorize_live-after.png" -crop 1x1+720+500 +repage -format "%[fx:255*r],%[fx:255*g],%[fx:255*b]" info: 2>/dev/null)
+if [ -n "$px" ] && awk -F, '{ exit !($3 > $1 + 60) }' <<<"$px"; then
+	echo "PASS colorize live: pixel (720,500) after Colorize = $px (blue)"
+else
+	echo "FAIL colorize live: pixel (720,500) after Colorize = ${px:-none}"
+	status=1
+fi
+
 exit $status
