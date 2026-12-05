@@ -35,6 +35,10 @@ CubaseMenuStub const stubs[] = {
 #include "cubase_menu_stubs.inc"
 };
 
+char const* const popup_names[] = {
+#include "cubase_popup_names.inc"
+};
+
 char const* const menu_actions[] = {
 #include "cubase_menu_actions.inc"
 };
@@ -80,5 +84,16 @@ cubase_check_menu_actions ()
 	}
 	if (misses) {
 		std::cerr << "Classic menu: " << misses << " action(s) missing" << std::endl;
+	}
+	/* Arbase 7.3b: every <popup> of the upstream menu file must exist in the Classic set (a missing one is a null popup) */
+	unsigned int popup_misses = 0;
+	for (char const* name : popup_names) {
+		if (!ActionManager::get_widget ((std::string ("/") + name).c_str ())) {
+			std::cerr << "Classic menu: popup '" << name << "' is missing (cubase.menus)" << std::endl;
+			++popup_misses;
+		}
+	}
+	if (popup_misses) {
+		std::cerr << "Classic menu: " << popup_misses << " popup(s) missing" << std::endl;
 	}
 }
