@@ -45,6 +45,21 @@ int FastMeter::min_pattern_metric_size = 16;
 int FastMeter::max_pattern_metric_size = 1024;
 bool FastMeter::no_rgba_overlay = false;
 
+bool FastMeter::_cubase_default = false;
+
+void
+FastMeter::set_cubase_default (bool on)
+{
+	_cubase_default = on;
+}
+
+void
+FastMeter::set_cubase_scale (bool on)
+{
+	cubase_scale = on;
+	queue_draw ();
+}
+
 FastMeter::Pattern10Map FastMeter::vm_pattern_cache;
 FastMeter::PatternBgMap FastMeter::vb_pattern_cache;
 
@@ -72,8 +87,9 @@ FastMeter::FastMeter (long hold, unsigned long dimen, Orientation o, int len,
 	, current_peak(0)
 	, highlight(false)
 	, outline_color(0)
-	, clip_led(false)
+	, clip_led(_cubase_default)
 	, clip_latched(false)
+	, cubase_scale(_cubase_default) /* Arbase 4.8 */
 {
 	last_peak_rect.width = 0;
 	last_peak_rect.height = 0;
@@ -660,6 +676,18 @@ FastMeter::vertical_expose (cairo_t* cr, cairo_rectangle_t* area)
 	} else {
 		last_peak_rect.width = 0;
 		last_peak_rect.height = 0;
+	}
+
+	if (cubase_scale) {
+		/* Arbase 4.8: ticks on the right edge, at evenly spaced heights (values to choose) */
+		Gtkmm2ext::set_source_rgba (cr, outline_color);
+		cairo_set_line_width (cr, 1.0);
+		for (int i = 1; i < 10; ++i) {
+			const double y = 1.5 + floor (pixheight * i / 10.0);
+			cairo_move_to (cr, pixwidth + 1.0, y);
+			cairo_line_to (cr, pixwidth - 1.0, y);
+			cairo_stroke (cr);
+		}
 	}
 }
 

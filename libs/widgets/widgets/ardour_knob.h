@@ -46,6 +46,11 @@ public:
 	void set_elements (Element);
 	void add_elements (Element);
 
+	/* Arbase 4.9: Classic Arranger rotary look (thin track, value arc, pointer line, flat face). Default off;
+	 * the caller sets it. Ardour's default vertical-drag behaviour is kept. */
+	void set_cubase_look (bool);
+	static void set_cubase_default (bool);
+
 	static Element default_elements;
 
 	void gen_faceplate (Pango::FontDescription const&, std::string const&, std::string const&, std::string const&);
@@ -56,6 +61,8 @@ protected:
 
 private:
 	Element _elements;
+	bool    _cubase_look;
+	static bool _cubase_default;
 	int     _extra_height;
 
 	Cairo::RefPtr<Cairo::ImageSurface> _bg;
