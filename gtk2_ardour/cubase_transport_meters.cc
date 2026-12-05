@@ -3,9 +3,12 @@
  *
  * DSP: the engine's DSP load (AudioEngine::get_dsp_load) on a bar. The overload LED latches on an engine
  * xrun (AudioEngine::Xrun). Click it to clear. Disk: the LED latches on a disk overrun or underrun
- * (DiskWriter::Overrun, DiskReader::Underrun); the disk load figure itself is NEW (not wired). Audio out:
+ * (DiskWriter::Overrun, DiskReader::Underrun); the disk buffer figure is the emptiest playback buffer (6.5; not an I/O load). Audio out:
  * the master bus level meter. In: the sum of the record-armed tracks' input peaks (a sum, not a bus meter).
  */
+#include <cstdio>
+#include <algorithm>
+
 #include <ytkmm/box.h>
 
 #include "ardour/audioengine.h"
@@ -45,7 +48,7 @@ CubaseTransportMeters::CubaseTransportMeters ()
 
 	HBox* disk_row = manage (new HBox);
 	disk_row->set_spacing (4);
-	_disk_label = manage (new Label (_("Disk load: NEW (not wired)")));
+	_disk_label = manage (new Label (_("Disk buffers: --")));
 	disk_row->pack_start (*_disk_label, true, true);
 	disk_row->pack_start (_disk_led, false, false);
 
@@ -129,6 +132,24 @@ CubaseTransportMeters::update ()
 		}
 	}
 	_in_bar->set (std::min (1.0f, std::max (0.0f, in)));
+
+	/* disk buffers (6.5): Ardour exposes the buffer fill, not the disk I/O load. The figure is the emptiest
+	 * playback buffer: it drops when the disk falls behind. Idle buffers are full (100%). */
+	float disk = 1.0f;
+	bool any = false;
+	if (_session) {
+		std::shared_ptr<RouteList const> routes = _session->get_routes ();
+		for (auto const& r : *routes) {
+			std::shared_ptr<Track> t = std::dynamic_pointer_cast<Track> (r);
+			if (t) {
+				disk = std::min (disk, t->playback_buffer_load ());
+				any = true;
+			}
+		}
+	}
+	char buf[64];
+	snprintf (buf, sizeof (buf), any ? _("Disk buffers: %d%%") : _("Disk buffers: --"), (int) std::min (100.0f, std::max (0.0f, disk * 100.0f)));
+	_disk_label->set_text (buf);
 	return true;
 }
 
