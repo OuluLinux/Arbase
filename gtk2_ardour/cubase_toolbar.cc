@@ -19,10 +19,12 @@
 #include "cubase_edit_tools.h" /* Arbase 5.6 */
 #include "cubase_line_shape.h" /* Arbase 5.6 */
 #include "cubase_snap.h" /* Arbase 5.7 */
+#include "cubase_quantize.h" /* Arbase 5.7 */
 #include "ui_config.h"
 #include <memory>
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
+#include <ytkmm/separatormenuitem.h>
 #include "cubase_ui_style.h"
 #include "editing.h"
 #include "editor.h"
@@ -133,6 +135,16 @@ public:
 		set_tooltip (*_snap_type, _("Snap Type"));
 		_snap_type->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::snap_type_menu), false);
 		pack_start (*_snap_type, false, false);
+		/* Quantize Value (Arbase 5.7): 21 entries; a choice sets the nearest Ardour grid. Base and Setup are NEW. */
+		_quantize = Gtk::manage (new ArdourButton (_(cubase_quantize_label (cubase_current_quantize ())), ArdourButton::default_elements, false));
+		set_tooltip (*_quantize, _("Quantize Value"));
+		_quantize->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::quantize_menu), false);
+		pack_start (*_quantize, false, false);
+		/* Snap to Zero Crossing (5.7): NEW. Ardour has no such option; the finder is in cubase_snap.cc, not yet used by the drags. */
+		ArdourButton* zero_x = Gtk::manage (new ArdourButton (_("Zero X"), ArdourButton::default_elements, true));
+		zero_x->set_sensitive (false);
+		set_tooltip (*zero_x, _("Snap to Zero Crossing (NEW, not wired yet)"));
+		pack_start (*zero_x, false, false);
 
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
@@ -263,6 +275,50 @@ public:
 		return true;
 	}
 
+	/* Quantize Value: the 21 entries and a Setup item that is not wired yet. */
+	bool quantize_menu (GdkEventButton* ev) {
+		if (ev->button != 1 && ev->button != 3) {
+			return false;
+		}
+		Gtk::Menu* menu = Gtk::manage (new Gtk::Menu);
+		for (int i = 0; i < cubase_quantize_count (); ++i) {
+			Gtk::MenuItem* mi = Gtk::manage (new Gtk::MenuItem (cubase_quantize_label (i)));
+			mi->signal_activate ().connect ([this, i] () { apply_quantize (i); });
+			menu->append (*mi);
+		}
+		Gtk::SeparatorMenuItem* sep = Gtk::manage (new Gtk::SeparatorMenuItem);
+		menu->append (*sep);
+		Gtk::MenuItem* setup = Gtk::manage (new Gtk::MenuItem (_("Setup... (NEW, not wired yet)")));
+		setup->set_sensitive (false);
+		menu->append (*setup);
+		menu->show_all ();
+		menu->popup (ev->button, ev->time);
+		return true;
+	}
+
+	/* The editor grid for a Cubase length, by its grid length in ticks (see cubase_quantize.cc). */
+	static Editing::GridType grid_type_for_ticks (int64_t ticks) {
+		switch (ticks) {
+		case 7680: return Editing::GridTypeBar;
+		case 1920: return Editing::GridTypeBeat;
+		case 960:  return Editing::GridTypeBeatDiv2;
+		case 480:  return Editing::GridTypeBeatDiv4;
+		case 240:  return Editing::GridTypeBeatDiv8;
+		case 120:  return Editing::GridTypeBeatDiv16;
+		case 640:  return Editing::GridTypeBeatDiv3;
+		case 320:  return Editing::GridTypeBeatDiv6;
+		case 160:  return Editing::GridTypeBeatDiv12;
+		case 80:   return Editing::GridTypeBeatDiv24;
+		}
+		return Editing::GridTypeBeat;
+	}
+
+	void apply_quantize (int i) {
+		cubase_set_current_quantize (i);
+		_editor.set_grid_type (grid_type_for_ticks (cubase_quantize_grid_ticks (i)));
+		_quantize->set_text (cubase_quantize_label (i));
+	}
+
 	void apply_snap_type (CubaseSnapType t) {
 		bool marks, playhead, regions;
 		cubase_snap_targets_for (t, marks, playhead, regions);
@@ -285,6 +341,7 @@ private:
 	CubaseToolbarButton* _autoscroll;
 	ArdourButton* _snap_toggle;
 	ArdourButton* _snap_type;
+	ArdourButton* _quantize;
 
 	void add_tool (Icon icon, std::string const& name, Editing::MouseMode mode) {
 		CubaseToolbarButton* b = Gtk::manage (new CubaseToolbarButton (icon, name));

@@ -4,6 +4,8 @@
 #ifndef __gtk2_ardour_cubase_snap_h__
 #define __gtk2_ardour_cubase_snap_h__
 
+#include <cstdint>
+
 /* The eight Snap Type entries of the Cubase 5 Scroll & Snap section, in spec order. */
 enum CubaseSnapType {
 	CubaseSnapGrid,
@@ -28,5 +30,9 @@ void cubase_snap_targets_for (CubaseSnapType t, bool& marks, bool& playhead, boo
 /* The entry last applied (Grid at start-up). The toolbar applies it to the Ardour settings. */
 CubaseSnapType cubase_current_snap_type ();
 void cubase_remember_snap_type (CubaseSnapType t);
+
+/* Snap to Zero Crossing (Arbase 5.7, NEW: Ardour has no such option). The sample index nearest to pos,
+ * within +-radius, where the signal changes sign; pos itself when there is none. */
+int64_t cubase_nearest_zero_crossing (float const* data, int64_t n, int64_t pos, int64_t radius);
 
 #endif /* __gtk2_ardour_cubase_snap_h__ */
