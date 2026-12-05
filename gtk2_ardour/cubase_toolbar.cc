@@ -33,6 +33,9 @@
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
 #include <ytkmm/separatormenuitem.h>
+#include <cstdlib>
+#include <iostream>
+
 #include "cubase_ui_style.h"
 #include "selection.h"
 #include "route_time_axis.h"
@@ -568,6 +571,23 @@ private:
 	}
 };
 
+/* Task 4.5 measurement (ARBASE_TRACE_WIDTH=1 in the environment): the requested width of each child of the
+ * window's upper widgets (top bar and toolbar), printed to stderr after the window is up. Not used otherwise. */
+static void
+cubase_trace_widths (Gtk::Widget* w, int depth, const std::string& indent)
+{
+	Gtk::Container* c = dynamic_cast<Gtk::Container*> (w);
+	if (!c || depth > 12) {
+		return;
+	}
+	std::vector<Gtk::Widget*> kids = c->get_children ();
+	for (std::vector<Gtk::Widget*>::const_iterator k = kids.begin (); k != kids.end (); ++k) {
+		Gtk::Requisition r = (*k)->size_request ();
+		if (r.width >= 120) std::cerr << "ARBTRACE " << indent << G_OBJECT_TYPE_NAME ((*k)->gobj ()) << " name=\"" << (*k)->get_name () << "\" w=" << r.width << " h=" << r.height << std::endl;
+		cubase_trace_widths (*k, depth + 1, indent + "  ");
+	}
+}
+
 void
 cubase_toolbar_attach (Editor& editor, Gtk::Box& parent)
 {
@@ -577,4 +597,15 @@ cubase_toolbar_attach (Editor& editor, Gtk::Box& parent)
 	CubaseToolbar* bar = Gtk::manage (new CubaseToolbar (editor));
 	parent.pack_start (*bar, false, false);
 	bar->show_all ();
+	if (getenv ("ARBASE_TRACE_WIDTH")) {
+		Gtk::Widget* bw = bar;
+		Glib::signal_timeout ().connect ([bw] () {
+			Gtk::Widget* top = bw->get_toplevel ();
+			std::cerr << "ARBTRACE window scale-ok" << std::endl;
+			cubase_trace_widths (top, 0, "");
+			std::cerr << "ARBTRACE toolbar" << std::endl;
+			cubase_trace_widths (bw, 0, "");
+			return false;
+		}, 4000);
+	}
 }
