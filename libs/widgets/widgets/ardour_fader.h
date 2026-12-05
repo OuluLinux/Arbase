@@ -41,6 +41,12 @@ public:
 	static void flush_pattern_cache();
 
 	void set_default_value (float);
+	/* Arbase 4.7: flat Classic Arranger cap with a centre line. Default off; the caller sets it. */
+	void set_cubase_cap (bool);
+	bool cubase_cap () const { return _cubase_cap; }
+	/* the default for faders created after this call (set once by the Classic style at start-up) */
+	static void set_cubase_cap_default (bool);
+
 	void set_text (const std::string&, bool centered = true, bool expose = true);
 
 	void set_bg (Gtkmm2ext::Color);
@@ -88,6 +94,8 @@ private:
 	void set_adjustment_from_event (GdkEventButton *);
 	void update_unity_position ();
 	int  display_span ();
+	bool _cubase_cap = false;
+	static bool _cubase_cap_default;
 	Gdk::Color bg_color (Gtk::StateType);
 	Gdk::Color fg_color (Gtk::StateType);
 
