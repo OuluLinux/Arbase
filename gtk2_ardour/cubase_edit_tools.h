@@ -12,6 +12,7 @@
 
 #include <sigc++/signal.h>
 #include "editor_items.h"
+#include "editing.h" /* Arbase 7.2: Editing::MouseMode */
 
 class Editor;
 typedef union _GdkEvent GdkEvent;
@@ -38,6 +39,9 @@ enum CubaseEditTool {
 
 /* Selects a tool, or CubaseEditNone to leave the tools (the mouse mode is then Object). */
 void cubase_edit_tool_select (Editor& editor, CubaseEditTool tool);
+
+/* Arbase 7.2: an Ardour mouse mode with no Cubase tool (Object, Range, Split, Draw). Clears the tool. */
+void cubase_edit_mouse_mode (Editor& editor, Editing::MouseMode mode);
 
 /* Emitted after the tool changes, by any path (toolbar buttons, actions, keys). Arbase 5.6. */
 sigc::signal<void>& cubase_tool_changed ();

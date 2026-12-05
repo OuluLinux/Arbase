@@ -40,6 +40,8 @@ MAPS = {
     "Locate Next Event": "tab-to-transient-forwards",
     "Locate Previous Event": "tab-to-transient-backwards",
     "Precount On": "cubase-precount",   # Arbase action, registered in cubase_menus.cc
+    "Folder": "arbase-folder-from-selected",   # Arbase 7.2 action, cubase_edit_tools.cc
+    "Quantize Setup...": "arbase-quantize-setup",   # opens the 5.7b placeholder
 }
 
 # Phase (or "won't do") for each NEW item, by label. Items not listed take the default of their top-level menu.
@@ -313,7 +315,7 @@ errors = []
 def check_action(a, where):
     if a is None:
         return
-    if a not in STOCK and not a.startswith("cubase-"):
+    if a not in STOCK and not a.startswith(("cubase-", "arbase-")):
         errors.append("unknown action %r at %s" % (a, where))
 
 def tag_of(label, inherited):

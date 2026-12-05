@@ -23,6 +23,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include "cubase_ui_style.h" /* Arbase 7.2 */
 #include "pbd/convert.h"
 #include "pbd/error.h"
 #include "pbd/file_utils.h"
@@ -99,7 +100,9 @@ void
 ArdourKeyboard::setup_keybindings ()
 {
 	string keybindings_path = ARDOUR_COMMAND_LINE::keybindings_path;
-	string default_bindings = string_compose ("%1%2", UIConfiguration::instance().get_default_bindings(), Keyboard::binding_filename_suffix);
+	/* Arbase 7.2: the Classic style defaults to the Cubase key set (cubase.keys) */
+	string default_name = cubase_ui_style_active () ? string ("cubase") : UIConfiguration::instance().get_default_bindings();
+	string default_bindings = string_compose ("%1%2", default_name, Keyboard::binding_filename_suffix);
 	vector<string> strs;
 
 	binding_files.clear ();
