@@ -46,6 +46,7 @@
 #include "trigger_strip.h"
 #include "triggerbox_ui.h"
 #include "ui_config.h"
+#include "cubase_ui_style.h" /* Arbase 7.4 */
 
 #include "pbd/i18n.h"
 
@@ -170,6 +171,24 @@ SelectionPropertiesBox::delete_region_editor ()
 	_region_editor = nullptr;
 	_region_fx_box = nullptr;
 	_region_editor_box.hide ();
+}
+
+/* Arbase 7.4: Cubase 5 keeps the bottom piano roll when nothing is selected. It shows an empty roll (keyboard and grid, no
+ * notes) and is hidden only by the bottom panel button. */
+void
+SelectionPropertiesBox::cubase_keep_empty_pianoroll ()
+{
+	if (!_pianoroll && _session) {
+		_pianoroll = new Pianoroll (X_("region editor pianoroll"), true, true);
+		_pianoroll->get_canvas_viewport()->set_size_request (-1, 120);
+		_pianoroll->set_session (_session);
+		_region_editor_box.pack_start (_pianoroll->contents(), true, true);
+		_pianoroll->contents().show_all ();
+	}
+	if (_pianoroll) {
+		_pianoroll->remove_regions ();
+	}
+	_region_editor_box.show ();
 }
 
 void
@@ -300,6 +319,9 @@ SelectionPropertiesBox::selection_changed ()
 	} else if (_region_editor || _pianoroll) {
 		_slot_prop_box->hide ();
 		_route_prop_box->hide ();
+		if (cubase_ui_style_active () && rs.empty () && _pianoroll) {
+			_pianoroll->remove_regions (); /* 7.4: deselect leaves an empty roll, not the old part */
+		}
 		_region_editor_box.show ();
 	} else if (show_route_properties) {
 		_slot_prop_box->hide ();
@@ -308,7 +330,11 @@ SelectionPropertiesBox::selection_changed ()
 	} else {
 		_slot_prop_box->hide ();
 		_route_prop_box->hide ();
-		delete_region_editor ();
+		if (cubase_ui_style_active () && rs.empty ()) {
+			cubase_keep_empty_pianoroll ();
+		} else {
+			delete_region_editor ();
+		}
 	}
 
 	if (!selection.time.empty () && 0 != (_disposition & ShowTimeInfo)) {

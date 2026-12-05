@@ -58,6 +58,7 @@ private:
 	void selection_changed ();
 	void track_mouse_mode ();
 	void delete_region_editor ();
+	void cubase_keep_empty_pianoroll (); /* 7.4: Classic keeps the bottom piano roll on an empty selection */
 
 	void on_map ();
 	void on_unmap ();
