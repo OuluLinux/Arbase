@@ -464,6 +464,9 @@ private:
 
 	BasicUI*      _basic_ui;
 	void hide_tabbable (ArdourWidgets::Tabbable*);
+	/* Arbase 7.4: Classic "Show/Hide Mixer" toggle and its label */
+	void show_mixer_action ();
+	void mixer_state_change_label (ArdourWidgets::Tabbable&);
 	void detach_tabbable (ArdourWidgets::Tabbable*);
 	void attach_tabbable (ArdourWidgets::Tabbable*);
 	void button_change_tabbable_visibility (ArdourWidgets::Tabbable*);

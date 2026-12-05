@@ -559,6 +559,39 @@ ARDOUR_UI::hide_tabbable (Tabbable* t)
 	t->make_invisible ();
 }
 
+/* Arbase 7.4: in the Classic style, Show Mixer hides the mixer when it is shown */
+static bool
+arbase_mixer_is_shown (Mixer_UI* m)
+{
+	return m->window_visible () || m->contents ().is_mapped ();
+}
+
+void
+ARDOUR_UI::show_mixer_action ()
+{
+	if (!cubase_ui_style_active ()) {
+		show_tabbable (mixer);
+		return;
+	}
+	if (arbase_mixer_is_shown (mixer)) {
+		hide_tabbable (mixer);
+	} else {
+		show_tabbable (mixer);
+	}
+}
+
+void
+ARDOUR_UI::mixer_state_change_label (Tabbable&)
+{
+	if (!cubase_ui_style_active ()) {
+		return;
+	}
+	Glib::RefPtr<Gtk::Action> a = ActionManager::get_action (X_("Common"), X_("show-mixer"), false);
+	if (a) {
+		a->set_label (arbase_mixer_is_shown (mixer) ? _("Hide Mixer") : _("Show Mixer"));
+	}
+}
+
 void
 ARDOUR_UI::attach_tabbable (Tabbable* t)
 {

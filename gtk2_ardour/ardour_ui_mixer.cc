@@ -45,6 +45,7 @@ ARDOUR_UI::create_mixer ()
 	try {
 		mixer = Mixer_UI::instance ();
 		mixer->StateChange.connect (sigc::mem_fun (*this, &ARDOUR_UI::tabbable_state_change));
+		mixer->StateChange.connect (sigc::mem_fun (*this, &ARDOUR_UI::mixer_state_change_label)); /* Arbase 7.4 */
 	}
 
 	catch (failed_constructor& err) {
