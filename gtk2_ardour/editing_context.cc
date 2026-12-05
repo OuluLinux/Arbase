@@ -51,6 +51,7 @@
 #include "midi_region_view.h"
 #include "note_base.h"
 #include "pianoroll_window.h"
+#include "cubase_ui_style.h" /* Arbase 9.1 */
 #include "quantize_dialog.h"
 #include "rc_option_editor.h"
 #include "selection.h"
@@ -4334,6 +4335,15 @@ EditingContext::region_selection_changed ()
 
 	if (midi_region_views.empty()) {
 		return;
+	}
+
+	if (cubase_ui_style_active () && midi_region_views.size () > 1) {
+		/* 9.1 (Classic): the Key Editor follows the last-selected MIDI part only (Cubase 5), not all of them */
+		MidiRegionView* last = midi_region_views.back ();
+		midi_region_views.clear ();
+		midi_region_views.push_back (last);
+		positions.clear ();
+		positions.insert (last->region()->position().beats());
 	}
 
 	if (positions.size() > 1) {
