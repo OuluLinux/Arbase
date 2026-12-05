@@ -22,6 +22,9 @@ private:
 	ArdourWidgets::ArdourButton _click;
 	ArdourWidgets::ArdourButton _click_on_rec;
 	ArdourWidgets::ArdourButton _ext_sync;
+	ArdourWidgets::ArdourButton _metronome_setup;
+	ArdourWidgets::ArdourButton _sync_settings;
+	void open_preferences_clicked ();
 	Gtk::Label _tempo_label;
 	Gtk::Label _meter_label;
 	sigc::connection _timer;
