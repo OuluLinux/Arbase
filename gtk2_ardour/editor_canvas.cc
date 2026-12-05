@@ -50,6 +50,8 @@
 #include "automation_time_axis.h"
 #include "control_point.h"
 #include "editor.h"
+#include "cubase_edit_tools.h"
+#include "cubase_ui_style.h"
 #include "editing.h"
 #include "rgb_macros.h"
 #include "utils.h"
@@ -1220,6 +1222,12 @@ Gdk::Cursor*
 Editor::which_mode_cursor () const
 {
 	Gdk::Cursor* mode_cursor = MouseCursors::invalid_cursor ();
+
+	if (cubase_ui_style_active ()) { /* Arbase 5.6: the tool cursor hook */
+		if (Gdk::Cursor* c = cubase_tool_cursor (*this, *_cursors)) {
+			return c;
+		}
+	}
 
 	switch (current_mouse_mode()) {
 	case MouseRange:
