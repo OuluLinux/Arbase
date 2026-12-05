@@ -185,7 +185,8 @@ keys = ('    <Binding key="Tertiary-y" action="Arbase/arbase-mute" group="Arbase
         '    <Binding key="Tertiary-o" action="Arbase/arbase-colorize" group="Arbase"/>\n'
         '    <Binding key="Tertiary-k" action="Arbase/arbase-line-tool" group="Arbase"/>\n'
         '    <Binding key="Tertiary-b" action="Arbase/arbase-line-parabola" group="Arbase"/>\n'
-        '    <Binding key="Tertiary-g" action="Arbase/arbase-folder-from-selected" group="Arbase"/>\n')
+        '    <Binding key="Tertiary-g" action="Arbase/arbase-folder-from-selected" group="Arbase"/>\n'
+        '    <Binding key="Tertiary-e" action="Arbase/arbase-extended-view" group="Arbase"/>\n')
 open(dst, "w", encoding="utf-8").write(text.replace(marker, marker + keys))
 PYKEYS
 fi

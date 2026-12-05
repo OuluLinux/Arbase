@@ -78,6 +78,7 @@
 #include "mixer_strip.h"
 #include "monitor_section.h"
 #include "cubase_common_panel.h" /* Arbase 8.2c */
+#include "cubase_mixer_strip.h" /* Arbase 8.3 */
 #include "cubase_ui_style.h" /* Arbase 8.2c */
 #include "opts.h"
 #include "plugin_selector.h"
@@ -451,6 +452,7 @@ Mixer_UI::Mixer_UI ()
 	if (cubase_ui_style_active ()) { /* Arbase 8.2c: Classic common panel at the left of the master strip */
 		_cubase_common_panel = new CubaseCommonPanel ();
 		out_packer.pack_start (*_cubase_common_panel, false, false);
+		_cubase_common_panel->ExtendedToggled.connect (sigc::mem_fun (*this, &Mixer_UI::cubase_extended_toggled));
 	}
 	group_display.show();
 	favorite_plugins_display.show();
@@ -1318,6 +1320,15 @@ Mixer_UI::vca_button_release_event (GdkEventButton *ev, VCAMasterStrip *strip)
 		}
 	}
 	return true;
+}
+
+/* Arbase 8.3: the Extended button shows or hides the processor box of every strip */
+void
+Mixer_UI::cubase_extended_toggled ()
+{
+	for (std::list<MixerStrip*>::iterator i = strips.begin (); i != strips.end (); ++i) {
+		(*i)->cubase_show_extended (cubase_extended_view ());
+	}
 }
 
 void

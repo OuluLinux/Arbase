@@ -28,3 +28,17 @@ cubase_mixer_strip_width (int gm_width, float scale)
 	int width = (int) rintf (std::max (76.f * scale, gm_width + 10.f * scale)) + 1;
 	return width & ~1;
 }
+
+static bool _cubase_extended_view = false;
+
+bool
+cubase_extended_view ()
+{
+	return _cubase_extended_view;
+}
+
+void
+cubase_set_extended_view (bool yn)
+{
+	_cubase_extended_view = yn;
+}

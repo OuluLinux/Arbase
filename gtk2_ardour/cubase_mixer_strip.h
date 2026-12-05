@@ -12,6 +12,10 @@
  * pixels (the panners need that). gm_width is the fader and meter width; the strip is never narrower than it. */
 int cubase_mixer_strip_width (int gm_width, float scale);
 
+/* Arbase 8.3: the Extended view (inserts, sends and EQ in the processor box). One flag for all Classic strips. */
+bool cubase_extended_view ();
+void cubase_set_extended_view (bool);
+
 void cubase_mixer_strip_order (Gtk::Box& packer, Gtk::Widget& input_row, Gtk::Widget& output_row, Gtk::Widget& name_row);
 
 #endif /* __gtk2_ardour_cubase_mixer_strip_h__ */

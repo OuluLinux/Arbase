@@ -21,6 +21,8 @@
 
 #include "audio_region_view.h"
 #include "editor.h"
+#include "mixer_ui.h" /* Arbase 8.3 */
+#include "cubase_mixer_strip.h" /* Arbase 8.3 */
 #include "region_view.h"
 #include "region_selection.h"
 #include "selection.h"
@@ -404,6 +406,16 @@ action_folder_from_selected (Editor* e)
 	}
 }
 
+/* Arbase 8.3: the Extended view flag, then the mixer's strips follow it (the Extended button does the same) */
+static void
+action_extended_view (Editor*)
+{
+	cubase_set_extended_view (!cubase_extended_view ());
+	if (Mixer_UI::instance ()) {
+		Mixer_UI::instance ()->cubase_extended_toggled ();
+	}
+}
+
 /* Arbase 7.2: the Quantize Setup dialog is the 5.7b follow-up; this opens its placeholder (not built) */
 static void
 action_quantize_setup (Editor*)
@@ -428,6 +440,7 @@ cubase_register_actions (Editor& editor, void* bindings)
 		global_keys->replace (f2, Bindings::Press, X_("Window/toggle-big-transport"));
 	}
 	Glib::RefPtr<Gtk::ActionGroup> group = ActionManager::create_action_group (bindings, X_("Arbase"));
+	ActionManager::register_action (group, "arbase-extended-view", _("Arbase: Extended view"), sigc::bind (sigc::ptr_fun (action_extended_view), &editor));
 	ActionManager::register_action (group, "arbase-mute", _("Arbase: Mute region"), sigc::bind (sigc::ptr_fun (action_mute), &editor));
 	ActionManager::register_action (group, "arbase-erase", _("Arbase: Erase region"), sigc::bind (sigc::ptr_fun (action_erase), &editor));
 	ActionManager::register_action (group, "arbase-glue", _("Arbase: Glue region"), sigc::bind (sigc::ptr_fun (action_glue), &editor));

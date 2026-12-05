@@ -751,9 +751,8 @@ MixerStrip::set_route (std::shared_ptr<Route> rt)
 	add_events (Gdk::BUTTON_RELEASE_MASK);
 
 	processor_box.show ();
-	if (cubase_ui_style_active ()) { /* Arbase 8.2c: the inserts and sends are in the 8.3 Extended view, not the normal strip */
-		processor_box.set_no_show_all (true);
-		processor_box.hide ();
+	if (cubase_ui_style_active ()) { /* Arbase 8.2c/8.3: the inserts and sends are in the Extended view, not the normal strip */
+		cubase_show_extended (cubase_extended_view ());
 	}
 
 	if (!route()->is_master() && !route()->is_monitor()) {
@@ -906,6 +905,20 @@ MixerStrip::set_width_enum (Width w, void* owner)
 	route_group_changed ();
 	name_changed ();
 	WidthChanged ();
+}
+
+void
+MixerStrip::cubase_show_extended (bool yn)
+{
+	if (!cubase_ui_style_active ()) {
+		return;
+	}
+	processor_box.set_no_show_all (!yn);
+	if (yn) {
+		processor_box.show ();
+	} else {
+		processor_box.hide ();
+	}
 }
 
 void

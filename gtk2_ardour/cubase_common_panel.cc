@@ -12,8 +12,11 @@
 #include "ardour/route.h"
 #include "ardour/rc_configuration.h"
 #include "ardour/session.h"
+#include "ardour/gain_control.h"
+#include "ardour/types.h"
 
 #include "cubase_common_panel.h"
+#include "cubase_mixer_strip.h" /* Arbase 8.3 */
 
 #include "pbd/i18n.h"
 
@@ -26,21 +29,32 @@ CubaseCommonPanel::CubaseCommonPanel ()
 	, _dim (_("Dim"), ArdourButton::default_elements, false)
 	, _mono (_("Mono"), ArdourButton::default_elements, false)
 	, _cut (_("Cut"), ArdourButton::default_elements, false)
+	, _extended (_("Extended"), ArdourButton::default_elements, false)
 	, _header (_("Monitor"))
 	, _source (_("no monitor"))
+	, _fader_adj (0.0, 0.0, 1.0, 0.001, 0.01)
+	, _fader (_fader_adj, ArdourFader::VERT, 120, 12)
+	, _updating (false)
 {
 	set_spacing (2);
 	set_border_width (2);
 
 	_header.set_alignment (0.5, 0.5);
 	pack_start (_header, false, false);
+	pack_start (_extended, false, false);
 	pack_start (_control_room, false, false);
 	pack_start (_source, false, false);
 	pack_start (_dim, false, false);
 	pack_start (_mono, false, false);
 	pack_start (_cut, false, false);
+	_fader.set_cubase_cap (true); /* Classic fader cap (4.7) */
+	pack_start (_fader, false, false);
+	pack_start (_gain_label, false, false);
+	_fader_adj.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseCommonPanel::fader_moved));
 
 	_control_room.signal_clicked.connect (sigc::mem_fun (*this, &CubaseCommonPanel::control_room_clicked));
+	_extended.signal_clicked.connect (sigc::mem_fun (*this, &CubaseCommonPanel::extended_clicked));
+	_extended.set_active_state (cubase_extended_view () ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 	_dim.signal_clicked.connect (sigc::bind (sigc::mem_fun (*this, &CubaseCommonPanel::action_clicked), "Monitor Section", "monitor-dim-all"));
 	_mono.signal_clicked.connect (sigc::bind (sigc::mem_fun (*this, &CubaseCommonPanel::action_clicked), "Monitor Section", "monitor-mono"));
 	_cut.signal_clicked.connect (sigc::bind (sigc::mem_fun (*this, &CubaseCommonPanel::action_clicked), "Monitor Section", "monitor-cut-all"));
@@ -76,6 +90,14 @@ CubaseCommonPanel::control_room_clicked ()
 }
 
 void
+CubaseCommonPanel::extended_clicked ()
+{
+	cubase_set_extended_view (!cubase_extended_view ());
+	_extended.set_active_state (cubase_extended_view () ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+	ExtendedToggled ();
+}
+
+void
 CubaseCommonPanel::action_clicked (const char* group, const char* name)
 {
 	Glib::RefPtr<Gtk::Action> a = ActionManager::get_action (group, name, false);
@@ -95,6 +117,18 @@ CubaseCommonPanel::update ()
 	std::shared_ptr<Route> mo = _session->monitor_out ();
 	_source.set_text (on && mo ? mo->name () : _("no monitor"));
 
+	/* Arbase 8.3: the monitor level fader is shown only while the monitor section is in use */
+	_fader.set_visible (on && mo);
+	_gain_label.set_visible (on && mo);
+	if (on && mo) {
+		_updating = true;
+		_fader_adj.set_value (mo->gain_control ()->get_interface ());
+		_updating = false;
+		char buf[32];
+		snprintf (buf, sizeof (buf), "%.1f dB", accurate_coefficient_to_dB (mo->gain_control ()->get_value ()));
+		_gain_label.set_text (mo->gain_control ()->get_value () > 0.0 ? buf : _("-inf dB"));
+	}
+
 	/* Dim, Mono and Cut show their state when the monitor action is a toggle */
 	const char* names[3] = { "monitor-dim-all", "monitor-mono", "monitor-cut-all" };
 	ArdourButton* btns[3] = { &_dim, &_mono, &_cut };
@@ -106,4 +140,13 @@ CubaseCommonPanel::update ()
 		}
 	}
 	return true;
+}
+
+void
+CubaseCommonPanel::fader_moved ()
+{
+	if (_updating || !_session || !_session->monitor_out ()) {
+		return;
+	}
+	_session->monitor_out ()->gain_control ()->set_interface (static_cast<float> (_fader_adj.get_value ()));
 }
