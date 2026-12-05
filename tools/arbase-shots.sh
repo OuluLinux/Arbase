@@ -188,7 +188,9 @@ keys = ('    <Binding key="Tertiary-y" action="Arbase/arbase-mute" group="Arbase
         '    <Binding key="Tertiary-g" action="Arbase/arbase-folder-from-selected" group="Arbase"/>\n'
         '    <Binding key="Tertiary-e" action="Arbase/arbase-extended-view" group="Arbase"/>\n'
         '    <Binding key="Tertiary-p" action="Common/menu-show-preferences" group="Common"/>\n'
-        '    <Binding key="Tertiary-j" action="Arbase/arbase-quantize-setup" group="Arbase"/>\n')
+        '    <Binding key="Tertiary-j" action="Arbase/arbase-quantize-setup" group="Arbase"/>\n'
+        '    <Binding key="Tertiary-q" action="Common/deselect-all" group="Common"/>\n'
+        '    <Binding key="Tertiary-n" action="Editor/show-editor-props" group="Editor"/>\n')
 open(dst, "w", encoding="utf-8").write(text.replace(marker, marker + keys))
 PYKEYS
 fi

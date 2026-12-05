@@ -26,6 +26,7 @@
 #include <cstdlib>
 
 #include "pbd/unwind.h"
+#include "cubase_ui_style.h" /* Arbase 7.4c */
 
 #include "ardour/control_protocol_manager.h"
 #include "ardour/midi_region.h"
@@ -1670,9 +1671,30 @@ Editor::sensitize_the_right_region_actions (bool because_canvas_crossing)
 	_ignore_region_action = false;
 }
 
+/* Arbase 7.4c: Classic holds the lower zone's fraction (1/3 or the user's last drag) across a selection change.
+ * A part's piano roll would otherwise resize the pane to its own height, and the track rows would go. */
+namespace {
+struct CubaseHoldBottomPane {
+	Editor& ed;
+	float   frac;
+	CubaseHoldBottomPane (Editor& e) : ed (e), frac (e.bottom_pane_fraction ()) {}
+	~CubaseHoldBottomPane () {
+		ed.set_bottom_pane_fraction (frac);
+		Editor* e = &ed;
+		float   f = frac;
+		Glib::signal_idle ().connect_once ([e, f] () { e->set_bottom_pane_fraction (f); });
+	}
+};
+}
+
 void
 Editor::region_selection_changed ()
 {
+	std::unique_ptr<CubaseHoldBottomPane> hold;
+	if (cubase_ui_style_active ()) {
+		hold.reset (new CubaseHoldBottomPane (*this));
+	}
+
 	_regions->block_change_connection (true);
 	region_selection_changed_connection.block(true);
 
