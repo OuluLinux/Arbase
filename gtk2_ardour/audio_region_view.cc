@@ -195,6 +195,9 @@ AudioRegionView::init (bool wfd)
 	if (!_cubase_identifier) {
 		_cubase_identifier = cubase_clip_identifier_attach (group, audio_region ());
 	}
+	if (!_cubase_volume && !_recregion) { /* Arbase 5.5f: volume handle (Classic style) */
+		_cubase_volume = cubase_clip_volume_handle_attach (group, audio_region (), trackview.session ());
+	}
 
 	// FIXME: Some redundancy here with RegionView::init.  Need to figure out
 	// where order is important and where it isn't...
@@ -570,6 +573,7 @@ AudioRegionView::setup_fade_handle_positions()
 {
 	/* position of fade handle offset from the top of the region view */
 	double const handle_pos = 0.0;
+	cubase_clip_volume_handle_place (_cubase_volume, _pixel_width); /* Arbase 5.5f */
 
 	if (fade_in_handle) {
 		fade_in_handle->set_y0 (handle_pos);
@@ -590,6 +594,7 @@ AudioRegionView::setup_fade_handle_positions()
 		fade_out_trim_handle->set_y0 (_height - handle_size );
 		fade_out_trim_handle->set_y1 (_height);
 	}
+	cubase_clip_fade_handles_show (fade_in_handle, fade_out_handle, _pixel_width); /* Arbase 5.5f */
 }
 
 void
@@ -1677,8 +1682,10 @@ AudioRegionView::exited ()
 		update_envelope_visibility();
 	}
 
-	if (fade_in_handle)       { fade_in_handle->hide(); }
-	if (fade_out_handle)      { fade_out_handle->hide(); }
+	if (!cubase_clip_handles_always_visible ()) { /* Arbase 5.5f: Classic keeps the fade handles shown */
+		if (fade_in_handle)       { fade_in_handle->hide(); }
+		if (fade_out_handle)      { fade_out_handle->hide(); }
+	}
 	if (fade_in_trim_handle)  { fade_in_trim_handle->hide(); }
 	if (fade_out_trim_handle) { fade_out_trim_handle->hide(); }
 	if (start_xfade_rect)     { start_xfade_rect->set_outline (false); }
