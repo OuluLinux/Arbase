@@ -12,6 +12,7 @@
 #   tools/arbase-shots.sh --live             run on the current $DISPLAY
 #   tools/arbase-shots.sh --out DIR          write to DIR instead of the default
 #   tools/arbase-shots.sh --ui-style VALUE  seed ui-style (ardour|cubase) in the test profile
+#   tools/arbase-shots.sh --font-scale PCT  seed font-scale (e.g. 125) in the test profile
 #   tools/arbase-shots.sh --color-file NAME seed color-file (e.g. arbase_cubase) in the test profile
 #   tools/arbase-shots.sh --prefix NAME     file names become NAME-editor.png, NAME-mixer.png, ...
 #   tools/arbase-shots.sh --wm              run twm on the Xvfb display (focus and typing, task 5.9)
@@ -39,6 +40,7 @@ WAIT_WINDOW=120   # seconds to wait for the main window
 CHECK=0
 LIVE=0
 UI_STYLE=""
+FONT_SCALE=""   # percent, e.g. 125 (task 4.5)
 COLOR_FILE=""
 PREFIX=""
 FIXTURE=0
@@ -56,6 +58,7 @@ while [ $# -gt 0 ]; do
 		--live)  LIVE=1 ;;
 		--out)   shift; OUT="$1" ;;
 		--ui-style) shift; UI_STYLE="$1" ;;
+		--font-scale) shift; FONT_SCALE="$1" ;;
 		--color-file) shift; COLOR_FILE="$1" ;;
 		--prefix) shift; PREFIX="$1" ;;
 		--fixture) FIXTURE=1 ;;
@@ -137,12 +140,14 @@ export HOME="$WORK/home"      # keeps the user's own Arbase profile out of the r
 mkdir -p "$HOME/.config/ardour9"
 touch "$HOME/.config/ardour9/.a9"
 # Seed the UI options (ui_config is Ardour's own XML; Option name/value pairs under <UI>).
-if [ -n "$UI_STYLE" ] || [ -n "$COLOR_FILE" ]; then
+if [ -n "$UI_STYLE" ] || [ -n "$COLOR_FILE" ] || [ -n "$FONT_SCALE" ]; then
 	{
 		echo '<?xml version="1.0" encoding="UTF-8"?>'
 		echo '<Ardour><UI>'
 		[ -n "$UI_STYLE" ] && echo "  <Option name=\"ui-style\" value=\"$UI_STYLE\"/>"
 		[ -n "$COLOR_FILE" ] && echo "  <Option name=\"color-file\" value=\"$COLOR_FILE\"/>"
+		# font-scale is in 1024ths: 100% = 102400 (ui_config_vars.inc.h), so percent * 1024
+		[ -n "$FONT_SCALE" ] && echo "  <Option name=\"font-scale\" value=\"$((FONT_SCALE * 1024))\"/>"
 		echo '</UI></Ardour>'
 	} > "$HOME/.config/ardour9/ui_config"
 fi
@@ -271,6 +276,7 @@ if [ -n "$ACTIONS" ]; then
 			rclick) xdotool mousemove ${rest% *} ${rest#* } click 3; sleep 1 ;;
 			ctrlclick) set -- $rest; xdotool mousemove $1 $2 keydown ctrl click 1 keyup ctrl; sleep 1 ;;  # ctrlclick X Y: click with Ctrl held (adds a track to the selection)
 		scroll) set -- $rest; xdotool mousemove $1 $2; for i in $(seq ${3:-3}); do xdotool click 5; sleep 0.2; done; sleep 1 ;;  # scroll X Y N: wheel down N steps at X Y
+		geometry) { xwininfo -root -tree 2>/dev/null | grep "fixture - Ardour\"" | awk '{print $1}' | while read w; do xwininfo -id "$w" | grep -E "Width|Height"; done; } >> "$OUT/geometry.txt" 2>/dev/null || true; sleep 0.5 ;;  # geometry: the main window size, in OUT/geometry.txt (task 4.5)
 		dclick) xdotool mousemove ${rest% *} ${rest#* } click --repeat 3 --delay 120 1; sleep 1 ;;
 			move)   xdotool mousemove ${rest% *} ${rest#* }; sleep 1 ;;  # enter a button before a click
 			drag)   set -- $rest; xdotool mousemove $1 $2 mousedown 1; sleep 0.5; xdotool mousemove --sync $3 $4; sleep 0.5; xdotool mouseup 1; sleep 1 ;;  # drag X1 Y1 X2 Y2
