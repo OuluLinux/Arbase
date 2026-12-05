@@ -63,11 +63,20 @@ public:
 	long hold_count() { return hold_cnt; }
 	void set_hold_count (long);
 	void set_highlight (bool);
+
+	/** Arbase: turn the latching clip LED on or off (off by default). */
+	void set_clip_led (bool);
+	/* Arbase 4.8: scale ticks on/off for this meter */
+	void set_cubase_scale (bool);
+	/* default for meters created after this call (set once by the Classic style at start-up): sets the clip LED and scale */
+	static void set_cubase_default (bool);
+	bool get_clip_latched () const { return clip_latched; }
 	bool get_highlight () { return highlight; }
 	void render (Cairo::RefPtr<Cairo::Context> const&, cairo_rectangle_t*);
 
 protected:
 	void on_size_request (GtkRequisition*);
+	bool on_button_press_event (GdkEventButton*);
 	void on_size_allocate (Gtk::Allocation&);
 
 private:
@@ -96,6 +105,16 @@ private:
 	bool highlight;
 
 	uint32_t outline_color;
+
+	/* Arbase: latching clip LED for the Classic Arranger style (4.4). Off by default.
+	 * Lit when the level or peak reaches 0 dBFS; stays lit until the meter is clicked. */
+	bool clip_led;
+	bool clip_latched;
+
+	/* Arbase 4.8: Classic Arranger scale ticks on the vertical meter. Default off; the caller sets it.
+	 * The ticks are evenly spaced placeholders ("to choose"), not dB marks. */
+	bool cubase_scale;
+	static bool _cubase_default;
 
 	void vertical_expose (cairo_t*, cairo_rectangle_t*);
 	void vertical_size_request (GtkRequisition*);

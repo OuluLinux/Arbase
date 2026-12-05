@@ -45,6 +45,21 @@ int FastMeter::min_pattern_metric_size = 16;
 int FastMeter::max_pattern_metric_size = 1024;
 bool FastMeter::no_rgba_overlay = false;
 
+bool FastMeter::_cubase_default = false;
+
+void
+FastMeter::set_cubase_default (bool on)
+{
+	_cubase_default = on;
+}
+
+void
+FastMeter::set_cubase_scale (bool on)
+{
+	cubase_scale = on;
+	queue_draw ();
+}
+
 FastMeter::Pattern10Map FastMeter::vm_pattern_cache;
 FastMeter::PatternBgMap FastMeter::vb_pattern_cache;
 
@@ -72,6 +87,9 @@ FastMeter::FastMeter (long hold, unsigned long dimen, Orientation o, int len,
 	, current_peak(0)
 	, highlight(false)
 	, outline_color(0)
+	, clip_led(_cubase_default)
+	, clip_latched(false)
+	, cubase_scale(_cubase_default) /* Arbase 4.8 */
 {
 	last_peak_rect.width = 0;
 	last_peak_rect.height = 0;
@@ -552,10 +570,40 @@ void
 FastMeter::render (Cairo::RefPtr<Cairo::Context> const& ctx, cairo_rectangle_t* area)
 {
 	if (orientation == Vertical) {
-		return vertical_expose (ctx->cobj(), area);
+		vertical_expose (ctx->cobj(), area);
 	} else {
-		return horizontal_expose (ctx->cobj(), area);
+		horizontal_expose (ctx->cobj(), area);
 	}
+
+	/* Arbase: latching clip LED, top-right corner (see fastmeter.h) */
+	if (clip_led && clip_latched) {
+		cairo_t* cr = ctx->cobj();
+		cairo_save (cr);
+		cairo_rectangle (cr, pixwidth - 5, 1, 4, 4);
+		cairo_set_source_rgba (cr, 1.0, 0.15, 0.15, 1.0);
+		cairo_fill (cr);
+		cairo_restore (cr);
+	}
+}
+
+void
+FastMeter::set_clip_led (bool on)
+{
+	clip_led = on;
+	if (!on) {
+		clip_latched = false;
+	}
+	queue_draw ();
+}
+
+bool
+FastMeter::on_button_press_event (GdkEventButton* ev)
+{
+	if (clip_led && clip_latched) {
+		clip_latched = false;   /* clicking the meter clears the latched LED */
+		queue_draw ();
+	}
+	return CairoWidget::on_button_press_event (ev);
 }
 
 void
@@ -628,6 +676,18 @@ FastMeter::vertical_expose (cairo_t* cr, cairo_rectangle_t* area)
 	} else {
 		last_peak_rect.width = 0;
 		last_peak_rect.height = 0;
+	}
+
+	if (cubase_scale) {
+		/* Arbase 4.8: ticks on the right edge, at evenly spaced heights (values to choose) */
+		Gtkmm2ext::set_source_rgba (cr, outline_color);
+		cairo_set_line_width (cr, 1.0);
+		for (int i = 1; i < 10; ++i) {
+			const double y = 1.5 + floor (pixheight * i / 10.0);
+			cairo_move_to (cr, pixwidth + 1.0, y);
+			cairo_line_to (cr, pixwidth - 1.0, y);
+			cairo_stroke (cr);
+		}
 	}
 }
 
@@ -707,6 +767,11 @@ FastMeter::set (float lvl, float peak)
 	float old_peak = current_peak;
 
 	if (pixwidth <= 0 || pixheight <=0) return;
+
+	if (clip_led && !clip_latched && (lvl >= 1.0f || peak >= 1.0f)) {
+		clip_latched = true;
+		queue_draw ();
+	}
 
 	if (peak == -1) {
 		if (lvl >= current_peak && lvl > 0) {

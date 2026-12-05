@@ -35,11 +35,27 @@ using namespace ArdourWidgets;
 using namespace Gtkmm2ext;
 using namespace PBD;
 
+bool ArdourKnob::_cubase_default = false;
+
+void
+ArdourKnob::set_cubase_look (bool on)
+{
+	_cubase_look = on;
+	queue_draw ();
+}
+
+void
+ArdourKnob::set_cubase_default (bool on)
+{
+	_cubase_default = on;
+}
+
 ArdourKnob::Element ArdourKnob::default_elements = ArdourKnob::Element (ArdourKnob::Arc);
 
 ArdourKnob::ArdourKnob (Element e, Flags flags)
 	: ArdourCtrlBase (flags)
 	, _elements (e)
+	, _cubase_look (_cubase_default) /* Arbase 4.9 */
 	, _extra_height (0)
 {
 }
@@ -184,6 +200,36 @@ ArdourKnob::render (Cairo::RefPtr<Cairo::Context> const& ctx, cairo_rectangle_t*
 
 	/* get the knob color from the theme */
 	Gtkmm2ext::Color knob_color = UIConfigurationBase::instance ().color (string_compose ("%1", get_name ()));
+
+	if (_cubase_look) {
+		/* Arbase 4.9: Classic rotary. Thin track ring, value arc in the knob colour, a pointer line, a flat face. */
+		const double r_out = scale * 0.44;
+		const double r_face = scale * 0.30;
+		double kr, kg, kb, ka;
+		Gtkmm2ext::color_to_rgba (knob_color, kr, kg, kb, ka);
+		cairo_set_line_cap (cr, CAIRO_LINE_CAP_BUTT);
+		cairo_set_line_width (cr, 2.0);
+		cairo_set_source_rgba (cr, 0.25, 0.25, 0.25, 1);
+		cairo_arc (cr, 0, 0, r_out, start_angle, end_angle);
+		cairo_stroke (cr);
+		cairo_set_source_rgba (cr, kr, kg, kb, 1);
+		if (value_angle >= zero_angle) {
+			cairo_arc (cr, 0, 0, r_out, zero_angle, value_angle);
+		} else {
+			cairo_arc (cr, 0, 0, r_out, value_angle, zero_angle);
+		}
+		cairo_stroke (cr);
+		cairo_set_source_rgba (cr, 0.12, 0.12, 0.12, 1);
+		cairo_arc (cr, 0, 0, r_face, 0, 2.0 * G_PI);
+		cairo_fill (cr);
+		cairo_set_line_cap (cr, CAIRO_LINE_CAP_ROUND);
+		cairo_set_line_width (cr, std::max (1.5, (double) pointer_thickness));
+		cairo_set_source_rgba (cr, 1, 1, 1, 1);
+		cairo_move_to (cr, 0.25 * r_face * value_x, 0.25 * r_face * value_y);
+		cairo_line_to (cr, 0.9 * r_face * value_x, 0.9 * r_face * value_y);
+		cairo_stroke (cr);
+		return;
+	}
 
 	float center_radius = 0.48 * scale;
 	float border_width  = 0.8;

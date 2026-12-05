@@ -57,6 +57,8 @@
 #include "application_bar.h"
 #include "cubase_ui_style.h" /* Arbase 4.5 */
 #include "widgets/ardour_fader.h" /* Arbase 4.7 */
+#include "widgets/fastmeter.h" /* Arbase 4.8 */
+#include "widgets/ardour_knob.h" /* Arbase 4.9 */
 #include "ardour_ui.h"
 #include "public_editor.h"
 #include "audio_clock.h"
@@ -940,6 +942,8 @@ ARDOUR_UI::build_menu_bar ()
 		session_path_label.hide ();
 	}
 	ArdourWidgets::ArdourFader::set_cubase_cap_default (cubase_ui_style_active ()); /* Arbase 4.7: Classic fader cap */
+	ArdourWidgets::FastMeter::set_cubase_default (cubase_ui_style_active ()); /* Arbase 4.4/4.8: Classic clip LED and scale */
+	ArdourWidgets::ArdourKnob::set_cubase_default (cubase_ui_style_active ()); /* Arbase 4.9: Classic rotary */
 
 	menu_bar_base.set_name ("MainMenuBar");
 	menu_bar_base.add (menu_hbox);
