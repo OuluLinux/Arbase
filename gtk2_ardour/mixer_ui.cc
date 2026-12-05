@@ -164,6 +164,10 @@ Mixer_UI::Mixer_UI ()
 	register_actions ();
 	Glib::RefPtr<ToggleAction> fb_act = ActionManager::get_toggle_action ("Mixer", "ToggleFoldbackStrip");
 	fb_act->set_sensitive (false);
+	if (cubase_ui_style_active ()) { /* 8.4: Cubase 5 has no VCA and no foldback busses: both extras are hidden in Classic */
+		_show_foldback_strip = false;
+		ActionManager::get_toggle_action ("Mixer", "ToggleVCAPane")->set_active (false);
+	}
 
 	set_widget_bindings (contents(), *bindings, ARDOUR_BINDING_KEY);
 
@@ -593,7 +597,9 @@ Mixer_UI::remove_master (VCAMasterStrip* vms)
 void
 Mixer_UI::new_masters_created ()
 {
-	ActionManager::get_toggle_action ("Mixer", "ToggleVCAPane")->set_active (true);
+	if (!cubase_ui_style_active ()) { /* 8.4: the VCA pane stays hidden in Classic */
+		ActionManager::get_toggle_action ("Mixer", "ToggleVCAPane")->set_active (true);
+	}
 }
 
 void
