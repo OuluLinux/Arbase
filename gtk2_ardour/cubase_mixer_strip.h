@@ -1,0 +1,13 @@
+/*
+ * Arbase 8.2: the Classic (Cubase 5) presentation of the mixer strip. See cubase_mixer_strip.cc.
+ */
+#ifndef __gtk2_ardour_cubase_mixer_strip_h__
+#define __gtk2_ardour_cubase_mixer_strip_h__
+
+#include <ytkmm/box.h>
+
+/* Re-orders the rows of a mixer strip's packer for the Classic style: input and output selectors at the
+ * top, the name at the bottom (the name button already carries the track colour). Call after packing. */
+void cubase_mixer_strip_order (Gtk::Box& packer, Gtk::Widget& input_row, Gtk::Widget& output_row, Gtk::Widget& name_row);
+
+#endif /* __gtk2_ardour_cubase_mixer_strip_h__ */

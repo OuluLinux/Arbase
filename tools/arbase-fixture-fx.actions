@@ -1,0 +1,9 @@
+# Arbase 8.2: adds the FX channel to the fixture at run time (aux bus "FX1" with a post-fader send from Audio 1).
+# Use: tools/arbase-shots.sh --wm --fixture --mcp --ui-style cubase --actions tools/arbase-fixture-fx.actions ...
+# The bus name has no space: the harness splits each action on spaces.
+focus
+wait 4
+mcp buses/add {"name":"FX1","type":"audio"}
+wait 4
+mcp track/add_send {"id":"488","targetId":"1117","db":-6}
+wait 3

@@ -75,6 +75,8 @@
 #include "widgets/tooltips.h"
 
 #include "ardour_ui.h"
+#include "cubase_mixer_strip.h" /* Arbase 8.2 */
+#include "cubase_ui_style.h" /* Arbase 8.2 */
 #include "ardour_window.h"
 #include "automation_controller.h"
 #include "context_menu_helper.h"
@@ -363,6 +365,10 @@ MixerStrip::init ()
 #ifndef MIXBUS
 	global_vpacker.pack_end (spacer, false, false);
 #endif
+
+	if (cubase_ui_style_active ()) { /* Arbase 8.2: Cubase 5 row order (input and output on top, name at the bottom) */
+		cubase_mixer_strip_order (global_vpacker, input_button_box, output_button, name_button);
+	}
 
 	global_frame.add (global_vpacker);
 	global_frame.set_shadow_type (Gtk::SHADOW_IN);
