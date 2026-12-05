@@ -854,7 +854,15 @@ MixerStrip::set_width_enum (Width w, void* owner)
 		((Gtk::Label*)panners.pan_automation_state_button.get_child())->set_text (GainMeterBase::short_astate_string (_route->pannable()->automation_state()));
 	}
 
-	switch (w) {
+	if (cubase_ui_style_active ()) { /* Arbase 8.2b: Cubase 5 uniform narrow strip */
+		if (show_sends_button) {
+			show_sends_button->set_text (w == Wide ? _("Show Sends") : _("Show"));
+		}
+		if (w == Narrow) {
+			gain_meter().setup_meters ();
+		}
+		set_size_request (cubase_mixer_strip_width (gpm.get_gm_width (), std::max (1.f, UIConfiguration::instance().get_ui_scale())), -1);
+	} else switch (w) {
 	case Wide:
 
 		if (show_sends_button)  {

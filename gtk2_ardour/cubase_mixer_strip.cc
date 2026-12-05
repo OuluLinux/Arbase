@@ -5,6 +5,9 @@
  * the input and output selectors at the top and the name at the bottom, on the track colour. This helper
  * moves those rows; the other rows keep their upstream order. Used only with ui-style = cubase.
  */
+#include <algorithm>
+#include <cmath>
+
 #include "cubase_mixer_strip.h"
 
 void
@@ -16,4 +19,12 @@ cubase_mixer_strip_order (Gtk::Box& packer, Gtk::Widget& input_row, Gtk::Widget&
 	/* the name goes to the bottom of the strip, after the comment button (the spacer stays packed at the end) */
 	packer.remove (name_row);
 	packer.pack_start (name_row, Gtk::PACK_SHRINK);
+}
+
+int
+cubase_mixer_strip_width (int gm_width, float scale)
+{
+	/* 76 px at scale 1: narrow enough for several strips on a 1600 px window, wide enough for the name */
+	int width = (int) rintf (std::max (76.f * scale, gm_width + 10.f * scale)) + 1;
+	return width & ~1;
 }
