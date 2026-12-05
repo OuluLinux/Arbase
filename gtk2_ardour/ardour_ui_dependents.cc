@@ -121,6 +121,7 @@ ARDOUR_UI::we_have_dependents ()
 		/* Arbase 7.1: the Classic menu bar (cubase.menus, from MENUBAR.md) */
 		cubase_register_menu_stubs ();
 		ActionManager::load_menus ("cubase.menus");
+		cubase_check_menu_actions ();
 	} else {
 		ActionManager::load_menus (ARDOUR_COMMAND_LINE::menus_file);
 	}

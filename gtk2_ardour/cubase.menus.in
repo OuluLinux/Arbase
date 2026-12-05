@@ -11,34 +11,34 @@
       <menuitem action='SaveAs'/>
       <menuitem action='cubase-new-file-back-up-project'/>
       <menuitem action='SaveTemplate'/>
-      <menuitem action='cubase-new-file-save-library'/>
+      <menuitem action='cubase-new-file-save-library-dot-dot-dot'/>
       <menuitem action='cubase-new-file-revert'/>
       <separator/>
       <menu name='import' action='cubase-menu-file-import'>
         <menuitem action='addExistingAudioFiles'/>
-        <menuitem action='cubase-new-file-import-video-file'/>
-        <menuitem action='cubase-new-file-import-audio-from-video-file'/>
-        <menuitem action='cubase-new-file-import-midi-file'/>
-        <menuitem action='cubase-new-file-import-track-archive'/>
-        <menuitem action='cubase-new-file-import-tempo-track'/>
-        <menuitem action='cubase-new-file-import-musicxml'/>
-        <menuitem action='cubase-new-file-import-omf'/>
+        <menuitem action='OpenVideo'/>
+        <menuitem action='cubase-new-file-import-audio-from-video-file-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-import-midi-file-dot-dot-dot'/>
+        <menuitem action='ImportStrips'/>
+        <menuitem action='cubase-new-file-import-tempo-track-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-import-musicxml-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-import-omf-dot-dot-dot'/>
       </menu>
       <menu name='export' action='cubase-menu-file-export'>
-        <menuitem action='cubase-new-file-export-midi-file'/>
-        <menuitem action='cubase-new-file-export-midi-loop'/>
+        <menuitem action='cubase-new-file-export-midi-file-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-export-midi-loop-dot-dot-dot'/>
         <menuitem action='ExportAudio'/>
         <menuitem action='ExportStrips'/>
-        <menuitem action='cubase-new-file-export-tempo-track'/>
-        <menuitem action='cubase-new-file-export-scores'/>
-        <menuitem action='cubase-new-file-export-musicxml'/>
-        <menuitem action='cubase-new-file-export-omf'/>
+        <menuitem action='cubase-new-file-export-tempo-track-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-export-scores-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-export-musicxml-dot-dot-dot'/>
+        <menuitem action='cubase-new-file-export-omf-dot-dot-dot'/>
       </menu>
-      <menuitem action='cubase-new-file-replace-audio-in-video-file'/>
-      <menuitem action='cubase-new-file-cleanup'/>
+      <menuitem action='cubase-new-file-replace-audio-in-video-file-dot-dot-dot'/>
+      <menuitem action='cubase-new-file-cleanup-dot-dot-dot'/>
       <separator/>
       <menuitem action='show-preferences'/>
-      <menuitem action='cubase-new-file-key-commands'/>
+      <menuitem action='cubase-new-file-key-commands-dot-dot-dot'/>
       <separator/>
       <menu name='recent-projects' action='Recent'>
       </menu>
@@ -48,7 +48,7 @@
     <menu name='Edit' action='Edit'>
       <menuitem action='EditorEditing/undo'/>
       <menuitem action='EditorEditing/redo'/>
-      <menuitem action='cubase-new-edit-history'/>
+      <menuitem action='cubase-new-edit-history-dot-dot-dot'/>
       <separator/>
       <menuitem action='EditorEditing/editor-cut'/>
       <menuitem action='EditorEditing/editor-copy'/>
@@ -56,16 +56,16 @@
       <menuitem action='cubase-new-edit-paste-at-origin'/>
       <menuitem action='EditorEditing/editor-delete'/>
       <menuitem action='cubase-new-edit-split-at-cursor'/>
-      <menuitem action='cubase-new-edit-split-loop'/>
+      <menuitem action='separate-from-loop'/>
       <menu name='range' action='cubase-menu-edit-range'>
         <menuitem action='cubase-new-edit-range-global-copy'/>
-        <menuitem action='cubase-new-edit-range-cut-time'/>
+        <menuitem action='remove-time'/>
         <menuitem action='cubase-new-edit-range-delete-time'/>
         <menuitem action='cubase-new-edit-range-paste-time'/>
         <menuitem action='cubase-new-edit-range-paste-time-at-origin'/>
         <menuitem action='cubase-new-edit-range-split'/>
         <menuitem action='editor-crop'/>
-        <menuitem action='cubase-new-edit-range-insert-silence'/>
+        <menuitem action='insert-time'/>
       </menu>
       <separator/>
       <menu name='select' action='cubase-menu-edit-select'>
@@ -75,8 +75,8 @@
         <menuitem action='select-all-in-loop-range'/>
         <menuitem action='select-all-before-edit-cursor'/>
         <menuitem action='select-all-after-edit-cursor'/>
-        <menuitem action='cubase-new-edit-select-equal-pitch-all-octaves'/>
-        <menuitem action='cubase-new-edit-select-equal-pitch-same-octave'/>
+        <menuitem action='cubase-new-edit-select-equal-pitch-minus-all-octaves'/>
+        <menuitem action='cubase-new-edit-select-equal-pitch-minus-same-octave'/>
         <menuitem action='cubase-new-edit-select-select-controllers-in-note-range'/>
         <menuitem action='cubase-new-edit-select-all-on-selected-tracks'/>
         <menuitem action='cubase-new-edit-select-select-event'/>
@@ -100,7 +100,7 @@
       <menuitem action='cubase-new-edit-unlock'/>
       <menuitem action='toggle-region-mute'/>
       <menuitem action='cubase-new-edit-unmute'/>
-      <menuitem action='cubase-new-edit-project-logical-editor'/>
+      <menuitem action='cubase-new-edit-project-logical-editor-dot-dot-dot'/>
       <menu name='process-project-logical-editor' action='cubase-menu-edit-process-project-logical-editor'>
         <menu name='examples' action='cubase-menu-edit-process-project-logical-editor-examples'>
           <menuitem action='cubase-new-edit-process-project-logical-editor-examples-colorize-small-midi-parts'/>
@@ -112,26 +112,26 @@
           <menuitem action='cubase-new-edit-process-project-logical-editor-examples-toggle-folder-open-state-if-name-contains-midi'/>
         </menu>
         <menu name='naming' action='cubase-menu-edit-process-project-logical-editor-naming'>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-naming-add-a-date-to-selected-midi-audio-tracks'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-naming-add-a-date-to-selected-midi-plus-audio-tracks'/>
           <menuitem action='cubase-new-edit-process-project-logical-editor-naming-rename-and-renumber-audiotracks'/>
         </menu>
-        <menu name='parts-events' action='cubase-menu-edit-process-project-logical-editor-parts-events'>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-events-beyond-song-cursor'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-timesignatures'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-all-automation-beyond-cursor'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-empty-parts'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-muted-midi-parts'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-muted-elements'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-delete-small-part-and-events'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-quantize-16th-if-selected'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-quantize-8th-if-selected'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-quantize-start-by-480-ticks-if-unquantized'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-select-if-exactly-matching-cycle'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-select-if-not-on-the-beat'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-set-length-to-one-bar-if-less-than-one-bar'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-shift-events-by-2-frames'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-shift-selected-events-by-2-frames'/>
-          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-events-trim-selected-automation-by-10'/>
+        <menu name='parts-plus-events' action='cubase-menu-edit-process-project-logical-editor-parts-plus-events'>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-events-beyond-song-cursor'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-timesignatures'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-all-automation-beyond-cursor'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-empty-parts'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-muted-midi-parts'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-muted-elements'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-delete-small-part-and-events'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-quantize-16th-if-selected'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-quantize-8th-if-selected'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-quantize-start-by-480-ticks-if-unquantized'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-select-if-exactly-matching-cycle'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-select-if-not-on-the-beat'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-set-length-to-one-bar-if-less-than-one-bar'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-shift-events-by-2-frames'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-shift-selected-events-by-2-frames'/>
+          <menuitem action='cubase-new-edit-process-project-logical-editor-parts-plus-events-trim-selected-automation-by-10'/>
         </menu>
         <menu name='tracks' action='cubase-menu-edit-process-project-logical-editor-tracks'>
           <menuitem action='cubase-new-edit-process-project-logical-editor-tracks-delete-midi-tracks'/>
@@ -160,8 +160,8 @@
         <menuitem action='zoom-to-selection-horiz'/>
         <menuitem action='cubase-new-edit-zoom-zoom-to-event'/>
         <separator/>
-        <menuitem action='cubase-new-edit-zoom-zoom-in-vertically'/>
-        <menuitem action='cubase-new-edit-zoom-zoom-out-vertically'/>
+        <menuitem action='track-height-larger'/>
+        <menuitem action='track-height-small'/>
         <menuitem action='expand-tracks'/>
         <menuitem action='shrink-tracks'/>
         <menuitem action='fit_selected_tracks'/>
@@ -173,8 +173,8 @@
     <menu name='Project' action='cubase-menu-project'>
       <menu name='add-track' action='cubase-menu-project-add-track'>
         <menuitem action='AddTrackBus'/>
-        <menuitem action='cubase-new-project-add-track-instrument'/>
-        <menuitem action='cubase-new-project-add-track-midi'/>
+        <menuitem action='AddTrackBus'/>
+        <menuitem action='AddTrackBus'/>
         <separator/>
         <menuitem action='cubase-new-project-add-track-arranger'/>
         <menuitem action='newaux'/>
@@ -187,7 +187,7 @@
         <menuitem action='cubase-new-project-add-track-transpose'/>
         <menuitem action='cubase-new-project-add-track-video'/>
         <separator/>
-        <menuitem action='cubase-new-project-add-track-browse-sounds'/>
+        <menuitem action='cubase-new-project-add-track-browse-sounds-dot-dot-dot'/>
       </menu>
       <separator/>
       <menuitem action='duplicate-routes'/>
@@ -199,7 +199,7 @@
         <menuitem action='cubase-new-project-track-folding-fold-tracks'/>
         <menuitem action='cubase-new-project-track-folding-unfold-tracks-flip-fold-states'/>
         <separator/>
-        <menuitem action='cubase-new-project-track-folding-show-all-used-automation'/>
+        <menuitem action='toggle-all-existing-automation'/>
         <menuitem action='cubase-new-project-track-folding-hide-all-automation'/>
       </menu>
       <separator/>
@@ -208,12 +208,12 @@
       <menuitem action='cubase-new-project-tempo-track'/>
       <menuitem action='cubase-new-project-browser'/>
       <menuitem action='cubase-new-project-automation-panel'/>
-      <menuitem action='cubase-new-project-beat-calculator'/>
+      <menuitem action='cubase-new-project-beat-calculator-dot-dot-dot'/>
       <menuitem action='cubase-new-project-set-timecode-at-cursor'/>
       <menuitem action='cubase-new-project-notepad'/>
       <separator/>
       <menuitem action='toggle-session-options-editor'/>
-      <menuitem action='cubase-new-project-auto-fades-settings'/>
+      <menuitem action='cubase-new-project-auto-fades-settings-dot-dot-dot'/>
     </menu>
     <menu name='Audio' action='cubase-menu-audio'>
       <menu name='process' action='cubase-menu-audio-process'>
@@ -233,7 +233,7 @@
         <menuitem action='cubase-new-audio-process-stereo-flip'/>
         <menuitem action='cubase-new-audio-process-time-stretch'/>
       </menu>
-      <menuitem action='cubase-new-audio-plug-ins'/>
+      <menuitem action='cubase-new-audio-plug-minus-ins'/>
       <menuitem action='spectral-analyze-region'/>
       <menuitem action='cubase-new-audio-statistics'/>
       <menu name='hitpoints' action='cubase-menu-audio-hitpoints'>
@@ -255,12 +255,12 @@
         <menuitem action='cubase-new-audio-advanced-event-or-range-as-region'/>
         <menuitem action='cubase-new-audio-advanced-events-from-regions'/>
         <menuitem action='cubase-new-audio-advanced-set-tempo-from-event'/>
-        <menuitem action='cubase-new-audio-advanced-close-gaps'/>
+        <menuitem action='close-region-gaps'/>
         <menuitem action='cubase-new-audio-advanced-stretch-to-project-tempo'/>
-        <menuitem action='cubase-new-audio-advanced-delete-overlaps'/>
+        <menuitem action='remove-overlap'/>
       </menu>
-      <menuitem action='cubase-new-audio-events-to-part'/>
-      <menuitem action='cubase-new-audio-dissolve-part'/>
+      <menuitem action='combine-regions'/>
+      <menuitem action='uncombine-regions'/>
       <menuitem action='cubase-new-audio-snap-point-to-cursor'/>
       <menuitem action='bounce-regions-processed'/>
       <menuitem action='cubase-new-audio-find-selected-in-pool'/>
@@ -270,23 +270,23 @@
       <menuitem action='cubase-new-audio-remove-fades'/>
       <menuitem action='cubase-new-audio-open-fade-editor-s'/>
       <menuitem action='cubase-new-audio-adjust-fades-to-range'/>
-      <menuitem action='cubase-new-audio-fade-in-to-cursor'/>
-      <menuitem action='cubase-new-audio-fade-out-to-cursor'/>
+      <menuitem action='set-fade-in-length'/>
+      <menuitem action='set-fade-out-length'/>
       <menuitem action='cubase-new-audio-remove-volume-curve'/>
       <separator/>
-      <menuitem action='cubase-new-audio-offline-process-history'/>
-      <menuitem action='cubase-new-audio-freeze-edits'/>
+      <menuitem action='cubase-new-audio-offline-process-history-dot-dot-dot'/>
+      <menuitem action='cubase-new-audio-freeze-edits-dot-dot-dot'/>
     </menu>
     <menu name='MIDI' action='cubase-menu-midi'>
       <menuitem action='toggle-key-editor'/>
       <menuitem action='cubase-new-midi-open-score-editor'/>
       <menuitem action='cubase-new-midi-open-drum-editor'/>
       <menuitem action='cubase-new-midi-open-list-editor'/>
-      <menuitem action='cubase-new-midi-open-in-place-editor'/>
+      <menuitem action='cubase-new-midi-open-in-minus-place-editor'/>
       <separator/>
       <menuitem action='quantize-region'/>
       <menuitem action='cubase-new-midi-iterative-quantize'/>
-      <menuitem action='cubase-new-midi-quantize-setup'/>
+      <menuitem action='cubase-new-midi-quantize-setup-dot-dot-dot'/>
       <menu name='advanced-quantize' action='cubase-menu-midi-advanced-quantize'>
         <menuitem action='cubase-new-midi-advanced-quantize-quantize-lengths'/>
         <menuitem action='cubase-new-midi-advanced-quantize-quantize-ends'/>
@@ -296,11 +296,11 @@
       </menu>
       <separator/>
       <menuitem action='transpose-region'/>
-      <menuitem action='cubase-new-midi-merge-midi-in-loop'/>
+      <menuitem action='cubase-new-midi-merge-midi-in-loop-dot-dot-dot'/>
       <menuitem action='cubase-new-midi-freeze-midi-modifiers'/>
-      <menuitem action='cubase-new-midi-dissolve-part'/>
+      <menuitem action='uncombine-regions'/>
       <menuitem action='bounce-regions-processed'/>
-      <menuitem action='cubase-new-midi-o-note-conversion'/>
+      <menuitem action='cubase-new-midi-o-minus-note-conversion'/>
       <menuitem action='cubase-new-midi-repeat-loop'/>
       <menu name='functions' action='cubase-menu-midi-functions'>
         <menuitem action='cubase-new-midi-functions-legato'/>
@@ -308,12 +308,12 @@
         <menuitem action='cubase-new-midi-functions-delete-doubles'/>
         <menuitem action='cubase-new-midi-functions-delete-controllers'/>
         <menuitem action='cubase-new-midi-functions-delete-continuous-controllers'/>
-        <menuitem action='cubase-new-midi-functions-delete-notes'/>
+        <menuitem action='cubase-new-midi-functions-delete-notes-dot-dot-dot'/>
         <menuitem action='cubase-new-midi-functions-restrict-polyphony'/>
         <menuitem action='cubase-new-midi-functions-pedals-to-note-length'/>
         <menuitem action='cubase-new-midi-functions-delete-overlaps-mono'/>
         <menuitem action='cubase-new-midi-functions-delete-overlaps-poly'/>
-        <menuitem action='cubase-new-midi-functions-velocity'/>
+        <menuitem action='cubase-new-midi-functions-velocity-dot-dot-dot'/>
         <menuitem action='cubase-new-midi-functions-fixed-velocity'/>
         <menuitem action='cubase-new-midi-functions-thin-out-data'/>
         <menuitem action='cubase-new-midi-functions-extract-midi-automation'/>
@@ -321,14 +321,14 @@
         <menuitem action='cubase-new-midi-functions-merge-tempo-from-tapping'/>
       </menu>
       <separator/>
-      <menuitem action='cubase-new-midi-logical-editor'/>
+      <menuitem action='cubase-new-midi-logical-editor-dot-dot-dot'/>
       <menu name='logical-presets' action='cubase-menu-midi-logical-presets'>
         <menu name='added-for-version-3' action='cubase-menu-midi-logical-presets-added-for-version-3'>
-          <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-add-note-12-if-mod-wheel-is-above-64'/>
+          <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-add-note-plus-12-if-mod-wheel-is-above-64'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-delete-smf-events'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-delete-all-controllers-in-cycle-range'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-delete-each-5th-note'/>
-          <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-kill-notes-on-c-major'/>
+          <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-kill-notes-on-c-minus-major'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-scale-down-velocity-in-sustain-range'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-select-all-events-beyond-cursor'/>
           <menuitem action='cubase-new-midi-logical-presets-added-for-version-3-select-all-events-in-cycle-range'/>
@@ -340,7 +340,7 @@
         <menu name='experimental' action='cubase-menu-midi-logical-presets-experimental'>
           <menuitem action='cubase-new-midi-logical-presets-experimental-add-volume-0-to-end-of-note'/>
           <menuitem action='cubase-new-midi-logical-presets-experimental-delete-black-keys'/>
-          <menuitem action='cubase-new-midi-logical-presets-experimental-downbeat-accent-4-4'/>
+          <menuitem action='cubase-new-midi-logical-presets-experimental-downbeat-accent-4-minus-4'/>
           <menuitem action='cubase-new-midi-logical-presets-experimental-extract-volume-and-pan'/>
           <menuitem action='cubase-new-midi-logical-presets-experimental-filter-off-beats'/>
           <menuitem action='cubase-new-midi-logical-presets-experimental-insert-mid-volume-for-velocity'/>
@@ -351,8 +351,8 @@
           <menuitem action='cubase-new-midi-logical-presets-standard-set-1-double-tempo'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-1-fixed-velocity-100'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-1-half-tempo'/>
-          <menuitem action='cubase-new-midi-logical-presets-standard-set-1-push-back-4'/>
-          <menuitem action='cubase-new-midi-logical-presets-standard-set-1-push-forward-4'/>
+          <menuitem action='cubase-new-midi-logical-presets-standard-set-1-push-back-minus-4'/>
+          <menuitem action='cubase-new-midi-logical-presets-standard-set-1-push-forward-plus-4'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-1-random-notes-c3-to-c5'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-1-random-velocity-60-to-100'/>
         </menu>
@@ -367,14 +367,14 @@
           <menuitem action='cubase-new-midi-logical-presets-standard-set-2-high-notes-to-channel-1'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-2-low-notes-to-channel-2'/>
           <menuitem action='cubase-new-midi-logical-presets-standard-set-2-set-notes-to-fixed-pitch-c3'/>
-          <menuitem action='cubase-new-midi-logical-presets-standard-set-2-transpose-12'/>
-          <menuitem action='cubase-new-midi-logical-presets-standard-set-2-transpose-12'/>
+          <menuitem action='cubase-new-midi-logical-presets-standard-set-2-transpose-plus-12'/>
+          <menuitem action='cubase-new-midi-logical-presets-standard-set-2-transpose-minus-12'/>
         </menu>
       </menu>
-      <menuitem action='cubase-new-midi-drum-map-setup'/>
-      <menuitem action='cubase-new-midi-insert-velocities'/>
-      <menuitem action='cubase-new-midi-vst-expression-setup'/>
-      <menuitem action='cubase-new-midi-cc-automation-setup'/>
+      <menuitem action='cubase-new-midi-drum-map-setup-dot-dot-dot'/>
+      <menuitem action='cubase-new-midi-insert-velocities-dot-dot-dot'/>
+      <menuitem action='cubase-new-midi-vst-expression-setup-dot-dot-dot'/>
+      <menuitem action='cubase-new-midi-cc-automation-setup-dot-dot-dot'/>
       <separator/>
       <menuitem action='cubase-new-midi-reset'/>
     </menu>
@@ -384,11 +384,11 @@
       <separator/>
       <menuitem action='cubase-new-scores-page-mode'/>
       <separator/>
-      <menuitem action='cubase-new-scores-settings'/>
+      <menuitem action='cubase-new-scores-settings-dot-dot-dot'/>
       <separator/>
       <menuitem action='cubase-new-scores-group-ungroup-notes'/>
       <menuitem action='cubase-new-scores-convert-to-grace-note'/>
-      <menuitem action='cubase-new-scores-build-n-tuplet'/>
+      <menuitem action='cubase-new-scores-build-n-minus-tuplet-dot-dot-dot'/>
       <menuitem action='cubase-new-scores-insert-slur'/>
       <menuitem action='cubase-new-scores-hide-show'/>
       <menuitem action='cubase-new-scores-flip'/>
@@ -415,12 +415,12 @@
         <menuitem action='cubase-new-scores-functions-lyrics-from-clipboard'/>
         <menuitem action='cubase-new-scores-functions-text-from-clipboard'/>
         <separator/>
-        <menuitem action='cubase-new-scores-functions-find-and-replace'/>
+        <menuitem action='cubase-new-scores-functions-find-and-replace-dot-dot-dot'/>
         <menuitem action='cubase-new-scores-functions-force-update'/>
       </menu>
       <separator/>
-      <menuitem action='cubase-new-scores-auto-layout'/>
-      <menuitem action='cubase-new-scores-reset-layout'/>
+      <menuitem action='cubase-new-scores-auto-layout-dot-dot-dot'/>
+      <menuitem action='cubase-new-scores-reset-layout-dot-dot-dot'/>
       <menu name='advanced-layout' action='cubase-menu-scores-advanced-layout'>
         <menuitem action='cubase-new-scores-advanced-layout-number-of-bars'/>
         <separator/>
@@ -435,16 +435,16 @@
       <menuitem action='cubase-new-media-open-loop-browser'/>
       <menuitem action='cubase-new-media-open-sound-browser'/>
       <separator/>
-      <menuitem action='cubase-new-media-import-medium'/>
-      <menuitem action='cubase-new-media-import-audio-cd'/>
-      <menuitem action='cubase-new-media-import-pool'/>
-      <menuitem action='cubase-new-media-export-pool'/>
+      <menuitem action='addExistingAudioFiles'/>
+      <menuitem action='cubase-new-media-import-audio-cd-dot-dot-dot'/>
+      <menuitem action='cubase-new-media-import-pool-dot-dot-dot'/>
+      <menuitem action='cubase-new-media-export-pool-dot-dot-dot'/>
       <separator/>
-      <menuitem action='cubase-new-media-find-missing-files'/>
+      <menuitem action='cubase-new-media-find-missing-files-dot-dot-dot'/>
       <menuitem action='cubase-new-media-remove-missing-files'/>
       <menuitem action='cubase-new-media-reconstruct'/>
-      <menuitem action='cubase-new-media-convert-files'/>
-      <menuitem action='cubase-new-media-conform-files'/>
+      <menuitem action='cubase-new-media-convert-files-dot-dot-dot'/>
+      <menuitem action='cubase-new-media-conform-files-dot-dot-dot'/>
       <menuitem action='cubase-new-media-extract-audio-from-video-file'/>
       <menuitem action='cubase-new-media-generate-thumbnail-cache'/>
       <separator/>
@@ -462,7 +462,7 @@
         <menuitem action='cubase-new-media-insert-into-project-at-origin'/>
       </menu>
       <menuitem action='cubase-new-media-select-in-project'/>
-      <menuitem action='cubase-new-media-search-media'/>
+      <menuitem action='cubase-new-media-search-media-dot-dot-dot'/>
     </menu>
     <menu name='Transport' action='Transport'>
       <menuitem action='toggle-big-transport'/>
@@ -472,13 +472,13 @@
       <menuitem action='cubase-new-transport-locate-selection-end'/>
       <menuitem action='jump-forward-to-mark'/>
       <menuitem action='jump-backward-to-mark'/>
-      <menuitem action='cubase-new-transport-locate-next-event'/>
-      <menuitem action='cubase-new-transport-locate-previous-event'/>
+      <menuitem action='tab-to-transient-forwards'/>
+      <menuitem action='tab-to-transient-backwards'/>
       <separator/>
-      <menuitem action='cubase-new-transport-post-roll-from-selection-start'/>
-      <menuitem action='cubase-new-transport-post-roll-from-selection-end'/>
-      <menuitem action='cubase-new-transport-pre-roll-to-selection-start'/>
-      <menuitem action='cubase-new-transport-pre-roll-to-selection-end'/>
+      <menuitem action='cubase-new-transport-post-minus-roll-from-selection-start'/>
+      <menuitem action='cubase-new-transport-post-minus-roll-from-selection-end'/>
+      <menuitem action='cubase-new-transport-pre-minus-roll-to-selection-start'/>
+      <menuitem action='cubase-new-transport-pre-minus-roll-to-selection-end'/>
       <menuitem action='cubase-new-transport-play-from-selection-start'/>
       <menuitem action='cubase-new-transport-play-from-selection-end'/>
       <menuitem action='cubase-new-transport-play-until-selection-start'/>
@@ -487,15 +487,15 @@
       <menuitem action='PlaySelection'/>
       <menuitem action='Loop'/>
       <separator/>
-      <menuitem action='cubase-new-transport-use-pre-roll'/>
-      <menuitem action='cubase-new-transport-use-post-roll'/>
+      <menuitem action='cubase-new-transport-use-pre-minus-roll'/>
+      <menuitem action='cubase-new-transport-use-post-minus-roll'/>
       <menuitem action='cubase-new-transport-start-record-at-left-locator'/>
       <separator/>
-      <menuitem action='cubase-new-transport-metronome-setup'/>
+      <menuitem action='cubase-new-transport-metronome-setup-dot-dot-dot'/>
       <menuitem action='ToggleClick'/>
-      <menuitem action='cubase-new-transport-precount-on'/>
+      <menuitem action='cubase-precount'/>
       <separator/>
-      <menuitem action='cubase-new-transport-project-synchronization-setup'/>
+      <menuitem action='cubase-new-transport-project-synchronization-setup-dot-dot-dot'/>
       <menuitem action='ToggleExternalSync'/>
       <separator/>
       <menuitem action='cubase-new-transport-retrospective-record'/>
@@ -508,13 +508,13 @@
       <menuitem action='show-mixer'/>
       <menuitem action='cubase-new-devices-mixer-2'/>
       <menuitem action='cubase-new-devices-mixer-3'/>
-      <menuitem action='cubase-new-devices-plug-in-information'/>
+      <menuitem action='toggle-plugin-manager'/>
       <menuitem action='cubase-new-devices-remaining-record-time-display'/>
       <menuitem action='cubase-new-devices-time-display'/>
       <menuitem action='toggle-audio-connection-manager'/>
       <menuitem action='cubase-new-devices-vst-instruments'/>
       <menuitem action='cubase-new-devices-vst-performance'/>
-      <menuitem action='cubase-new-devices-video-window'/>
+      <menuitem action='toggle-vmon-frame'/>
       <menuitem action='toggle-virtual-keyboard'/>
       <separator/>
       <menuitem action='cubase-new-devices-fl-studio-rewire'/>
@@ -539,7 +539,7 @@
         <menuitem action='cubase-new-window-workspaces-organize'/>
         <separator/>
       </menu>
-      <menuitem action='cubase-new-window-windows'/>
+      <menuitem action='cubase-new-window-windows-dot-dot-dot'/>
       <separator/>
       <menuitem action='toggle-big-transport'/>
       <menuitem action='cubase-new-window-project-file-window'/>

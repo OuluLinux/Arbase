@@ -15,6 +15,79 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 STOCK = set(re.findall(r"action=['\"]([^'\"]+)['\"]", open(os.path.join(REPO, "gtk2_ardour/ardour.menus.in"), encoding="utf-8").read()))
 
+
+# 7.1b: NEW items that have an existing Ardour action (approximate where noted in 1-menubar.md / 1b-menubar-coverage.md).
+MAPS = {
+    "Split Loop": "separate-from-loop",
+    "Cut Time": "remove-time",
+    "Insert Silence": "insert-time",
+    "Dissolve Part": "uncombine-regions",
+    "Events to Part": "combine-regions",
+    "Fade In to Cursor": "set-fade-in-length",
+    "Fade Out to Cursor": "set-fade-out-length",
+    "Close Gaps": "close-region-gaps",
+    "Delete Overlaps": "remove-overlap",
+    "Import Medium...": "addExistingAudioFiles",
+    "Track Archive...": "ImportStrips",
+    "Video File...": "OpenVideo",
+    "Plug-in Information": "toggle-plugin-manager",
+    "Video Window": "toggle-vmon-frame",
+    "Instrument": "AddTrackBus",
+    "MIDI": "AddTrackBus",
+    "Zoom In Vertically": "track-height-larger",
+    "Zoom Out Vertically": "track-height-small",
+    "Show All Used Automation": "toggle-all-existing-automation",
+    "Locate Next Event": "tab-to-transient-forwards",
+    "Locate Previous Event": "tab-to-transient-backwards",
+    "Precount On": "cubase-precount",   # Arbase action, registered in cubase_menus.cc
+}
+
+# Phase (or "won't do") for each NEW item, by label. Items not listed take the default of their top-level menu.
+TAGS = {
+    "New Library": "10", "Open Library": "10", "Back up Project": "12", "Revert": "12", "Save Library...": "10",
+    "Tempo Track...": "6.5", "MusicXML...": "9.5", "OMF...": "12", "Audio from Video File...": "video",
+    "MIDI File...": "9", "MIDI Loop...": "9", "Scores...": "9.5", "Replace Audio in Video File...": "video",
+    "Cleanup...": "10", "Key Commands...": "7.2",
+    "History...": "12", "Paste at Origin": "5.6", "Global Copy": "5.6", "Delete Time": "5.6", "Paste Time": "5.6",
+    "Paste Time at Origin": "5.6", "Split": "5.6", "Equal Pitch - all Octaves": "9", "Equal Pitch - same Octave": "9",
+    "Select Controllers in Note Range": "9", "Select Event": "5.6", "Left Selection Side to Cursor": "5.6",
+    "Right Selection Side to Cursor": "5.6", "Fill Loop": "5.6", "Cursor": "5.6", "Origin": "5.6",
+    "Convert to Real Copy": "10", "Unlock": "5.6", "Unmute": "5.6", "Project Logical Editor...": "9",
+    "(x) Automation follow Events": "5.6", "Auto Select Events under Cursor": "5.6", "Enlarge Selected Track": "5.5",
+    "Zoom to Event": "5.5", "Undo Zoom": "5.5", "Redo Zoom": "5.5",
+    "Arranger": "5.5", "Folder": "5.10", "Group Channel": "8", "Marker": "5.5", "Ruler": "5.5", "Signature": "5.5",
+    "Tempo": "6.5", "Transpose": "9", "Video": "video", "Browse Sounds...": "10", "Remove Empty Tracks": "5.4",
+    "Toggle Selected Track": "5.10", "Fold Tracks": "5.10", "Unfold Tracks Flip Fold States": "5.10",
+    "Hide All Automation": "5.10", "Pool": "10", "Tempo Track": "6.5", "Browser": "10", "Automation panel": "8",
+    "Beat Calculator...": "6.5", "Set Timecode at Cursor": "6.3", "Notepad": "won't do: no spec for it",
+    "Auto Fades Settings...": "5.6",
+    "Envelope": "10", "Fade In": "10", "Fade Out": "10", "Plug-ins": "11", "Statistics": "10",
+    "Snap Point to Cursor": "5.7", "Find Selected in Pool": "10", "Update Origin": "10", "Crossfade": "5.6",
+    "Remove Fades": "5.6", "Open Fade Editor(s)": "5.6", "Adjust Fades to Range": "5.6", "Remove Volume Curve": "5.6",
+    "Offline Process History...": "10", "Freeze Edits...": "10",
+    "Open Score Editor": "9.5", "Open Drum Editor": "9", "Open List Editor": "9", "Open In-Place Editor": "9",
+    "Iterative Quantize": "9", "Quantize Setup...": "5.7b", "Merge MIDI in Loop...": "9", "Freeze MIDI Modifiers": "9",
+    "O-Note Conversion": "9", "Repeat Loop": "9", "Logical Editor...": "9", "Drum Map Setup...": "9",
+    "Insert Velocities...": "9", "VST Expression Setup...": "9", "CC Automation Setup...": "9", "Reset": "9",
+    "Control Room Mixer": "8", "Control Room Overview": "8", "MMC Master": "11", "Mixer 2": "8", "Mixer 3": "8",
+    "Remaining Record Time Display": "6.3", "Time Display": "6.3", "VST Instruments": "11", "VST Performance": "11",
+    "FL Studio ReWire": "11", "Melodyne ReWire": "11", "Waves ReWire": "11", "Show Panel": "11",
+    "Minimize": "13", "Maximize": "13", "Close All": "13", "Minimize All": "13", "Restore All": "13", "Windows...": "13",
+    "Lock Active Workspace": "won't do: no workspaces in the spec", "New Workspace": "won't do: no workspaces in the spec",
+    "Organize": "won't do: no workspaces in the spec", "(project file window)": "10", "(library file)": "10",
+    "Visit MasterLab github page": "13", "Registration": "13", "Credits and Copyrights": "13",
+    "Locate Selection End": "6.5", "Post-roll from Selection Start": "6.5", "Post-roll from Selection End": "6.5",
+    "Pre-roll to Selection Start": "6.5", "Pre-roll to Selection End": "6.5", "Play from Selection Start": "6.5",
+    "Play from Selection End": "6.5", "Play until Selection Start": "6.5", "Play until Selection End": "6.5",
+    "Play until Next Marker": "6.5", "Use Pre-roll": "6.5", "Use Post-roll": "6.5", "Start Record at Left Locator": "6.5",
+    "Metronome Setup...": "6.5", "Project Synchronization Setup...": "6.5",
+    "Retrospective Record": "won't do: Ardour has no capture buffer",
+}
+
+# default phase of a NEW item by its top-level menu (used when TAGS has no entry)
+MENU_TAG = {"Session": "12", "Edit": "5.6", "Project": "5.5", "Audio": "10", "MIDI": "9", "Scores": "9.5",
+            "Media": "10", "Transport": "6.5", "Devices": "11", "Window": "13", "Help": "13"}
+
 def item(label, action=None): return ("item", label, action)
 def sub(label, children, action=None): return ("sub", label, children, action)
 def sep(): return ("sep",)
@@ -229,9 +302,12 @@ MENUS = [
 ]
 
 def slug(s):
+    # signs and dots stay distinct ("transpose +12" and "transpose -12" must not share a stub)
+    s = s.replace("+", " plus ").replace("-", " minus ").replace(".", " dot ")
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
-stubs = []   # (action name, label, is_menu)
+stubs = []   # (action name, label, is_menu, tag)
+used = set() # every action the menu file references (checked at start-up)
 errors = []
 
 def check_action(a, where):
@@ -240,7 +316,10 @@ def check_action(a, where):
     if a not in STOCK and not a.startswith("cubase-"):
         errors.append("unknown action %r at %s" % (a, where))
 
-def emit(node, path, out, depth):
+def tag_of(label, inherited):
+    return TAGS.get(label, inherited)
+
+def emit(node, path, out, depth, inherited):
     ind = "  " * depth
     kind = node[0]
     if kind == "sep":
@@ -248,22 +327,26 @@ def emit(node, path, out, depth):
     elif kind == "item":
         _, label, action = node
         where = path + "/" + label
+        if action is None and label in MAPS:
+            action = MAPS[label]
         if action is None:
             name = "cubase-new-" + slug(where)
-            stubs.append((name, label, False))
+            stubs.append((name, label, False, tag_of(label, inherited)))
             action = name
         check_action(action, where)
+        used.add(action)
         out.append(ind + "<menuitem action='%s'/>" % action)
     elif kind == "sub":
         _, label, children, action = node
         where = path + "/" + label
         if action is None:
             action = "cubase-menu-" + slug(where)
-            stubs.append((action, label, True))
+            stubs.append((action, label, True, inherited))
         check_action(action, where)
+        used.add(action)
         out.append(ind + "<menu name='%s' action='%s'>" % (slug(label), action))
         for c in children:
-            emit(c, where, out, depth + 1)
+            emit(c, where, out, depth + 1, inherited)
         out.append(ind + "</menu>")
 
 def main():
@@ -271,11 +354,12 @@ def main():
     for name, label, action, children in MENUS:
         if action is None:
             action = "cubase-menu-" + slug(label)
-            stubs.append((action, label, True))
+            stubs.append((action, label, True, ""))
         check_action(action, label)
+        used.add(action)
         out.append("    <menu name='%s' action='%s'>" % (name, action))
         for c in children:
-            emit(c, label, out, 3)
+            emit(c, label, out, 3, MENU_TAG[name])
         out.append("    </menu>")
     out += ["  </menubar>", "</ui>", ""]
     if errors:
@@ -285,15 +369,31 @@ def main():
         f.write("\n".join(out))
     # stubs: one entry per NEW item or menu action, registered before the menus are loaded (cubase_register_menu_stubs)
     seen = set()
-    lines = ["/* Generated by tools/arbase-gen-cubase-menus.py (Arbase 7.1). Do not edit by hand. */"]
-    for name, label, is_menu in stubs:
+    lines = ["/* Generated by tools/arbase-gen-cubase-menus.py (Arbase 7.1b). Do not edit by hand. */"]
+    for name, label, is_menu, tag in stubs:
         if name in seen:
             continue
         seen.add(name)
-        lines.append("{ \"%s\", \"%s\", %s }," % (name, label.replace("\"", "\\\""), "true" if is_menu else "false"))
+        tip = ("not yet implemented: " + tag) if tag and not tag.startswith("won't") else (tag or "not yet implemented")
+        if is_menu:
+            tip = ""
+        esc = lambda s: s.replace("\\", "\\\\").replace("\"", "\\\"")
+        lines.append("{ \"%s\", \"%s\", \"%s\", %s }," % (name, esc(label), esc(tip), "true" if is_menu else "false"))
     with open(os.path.join(REPO, "gtk2_ardour/cubase_menu_stubs.inc"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    new_count = sum(1 for s in stubs if not s[2] and s[0] in seen)
-    print("stubs: %d (NEW items: %d)" % (len(seen), new_count))
+    # every action name the menu file uses, resolved at start-up (cubase_register_menu_stubs)
+    mapped = sorted(a for a in used if a.startswith("cubase-") is False or a == "cubase-precount")
+    mlines = ["/* Generated by tools/arbase-gen-cubase-menus.py (Arbase 7.1b). Do not edit by hand. */"]
+    mlines += ["\"%s\"," % a for a in sorted(used)]
+    with open(os.path.join(REPO, "gtk2_ardour/cubase_menu_actions.inc"), "w", encoding="utf-8") as f:
+        f.write("\n".join(mlines) + "\n")
+    new_items = [s for s in stubs if not s[2]]
+    names_new = set(s[0] for s in new_items)
+    dup = [n for n in set(a for a in used) if sum(1 for x in re.findall(r"<menuitem action='([^']+)'", "\n".join(out)) if x == n) > 1 and n.startswith("cubase-new-")]
+    if dup:
+        errors.append("duplicate NEW names: %s" % dup)
+    total = len(re.findall(r"<menuitem ", "\n".join(out)))
+    nnew = len(re.findall(r"<menuitem action='cubase-new-", "\n".join(out)))
+    print("menu items: %d; mapped to existing actions: %d; NEW (stubs): %d" % (total, total - nnew, nnew))
 
 main()

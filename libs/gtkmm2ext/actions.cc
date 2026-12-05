@@ -250,6 +250,22 @@ ActionManager::set_toggle_action (const char* group, const char*action, bool yn)
 	tact->set_active (yn);
 }
 
+bool
+ActionManager::action_name_exists (string const & name)
+{
+	if (actions.find (name) != actions.end ()) {
+		return true;
+	}
+	string const suffix = "/" + name;
+	for (ActionMap::const_iterator a = actions.begin (); a != actions.end (); ++a) {
+		string const& key = a->first;
+		if (key.size () > suffix.size () && key.compare (key.size () - suffix.size (), suffix.size (), suffix) == 0) {
+			return true;
+		}
+	}
+	return false;
+}
+
 RefPtr<Action>
 ActionManager::get_action (const string& name, bool or_die)
 {
