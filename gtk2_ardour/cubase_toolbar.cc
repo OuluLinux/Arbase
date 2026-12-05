@@ -18,6 +18,8 @@
 #include "cubase_toolbar.h"
 #include "cubase_edit_tools.h" /* Arbase 5.6 */
 #include "cubase_line_shape.h" /* Arbase 5.6 */
+#include "cubase_snap.h" /* Arbase 5.7 */
+#include "ui_config.h"
 #include <memory>
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
@@ -122,7 +124,15 @@ public:
 		_autoscroll->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_autoscroll));
 		pack_start (*_autoscroll, false, false);
 		pack_start (*new_item (CubaseToolbarSuspendScroll, _("Auto-Scroll Suspend while editing")), false, false);
-		pack_start (*new_item (CubaseToolbarSnap, _("Snap On/Off")), false, false);
+		/* Snap On/Off and Snap Type (Arbase 5.7): the editor's snap mode, and the Ardour snap targets per type */
+		_snap_toggle = Gtk::manage (new ArdourButton (_("Snap"), ArdourButton::default_elements, true));
+		set_tooltip (*_snap_toggle, _("Snap On/Off"));
+		_snap_toggle->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_snap));
+		pack_start (*_snap_toggle, false, false);
+		_snap_type = Gtk::manage (new ArdourButton (_(cubase_snap_type_label (cubase_current_snap_type ())), ArdourButton::default_elements, false));
+		set_tooltip (*_snap_type, _("Snap Type"));
+		_snap_type->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::snap_type_menu), false);
+		pack_start (*_snap_type, false, false);
 
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
@@ -227,6 +237,43 @@ public:
 		if (f) {
 			_autoscroll->set_active_state (f->get_active() ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		}
+		_snap_toggle->set_active_state (_editor.snap_mode () != Editing::SnapOff ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+	}
+
+	/* Snap On/Off: the editor's snap mode, Off or Normal. */
+	void toggle_snap () {
+		_editor.set_snap_mode (_editor.snap_mode () == Editing::SnapOff ? Editing::SnapNormal : Editing::SnapOff);
+		sync_states ();
+	}
+
+	/* Snap Type: a menu of the eight spec entries; the chosen one sets the Ardour snap targets. */
+	bool snap_type_menu (GdkEventButton* ev) {
+		if (ev->button != 1 && ev->button != 3) {
+			return false;
+		}
+		Gtk::Menu* menu = Gtk::manage (new Gtk::Menu);
+		for (int i = 0; i < CubaseSnapTypeCount; ++i) {
+			CubaseSnapType t = (CubaseSnapType) i;
+			Gtk::MenuItem* mi = Gtk::manage (new Gtk::MenuItem (cubase_snap_type_label (t)));
+			mi->signal_activate ().connect ([this, t] () { apply_snap_type (t); });
+			menu->append (*mi);
+		}
+		menu->show_all ();
+		menu->popup (ev->button, ev->time);
+		return true;
+	}
+
+	void apply_snap_type (CubaseSnapType t) {
+		bool marks, playhead, regions;
+		cubase_snap_targets_for (t, marks, playhead, regions);
+		UIConfiguration& uic = UIConfiguration::instance ();
+		uic.set_snap_to_marks (marks);
+		uic.set_snap_to_playhead (playhead);
+		uic.set_snap_to_region_start (regions);
+		uic.set_snap_to_region_end (regions);
+		uic.set_snap_to_region_sync (regions);
+		cubase_remember_snap_type (t);
+		_snap_type->set_text (cubase_snap_type_label (t));
 	}
 
 private:
@@ -236,6 +283,8 @@ private:
 	bool _actions_connected;
 	CubaseToolbarButton* _mixer;
 	CubaseToolbarButton* _autoscroll;
+	ArdourButton* _snap_toggle;
+	ArdourButton* _snap_type;
 
 	void add_tool (Icon icon, std::string const& name, Editing::MouseMode mode) {
 		CubaseToolbarButton* b = Gtk::manage (new CubaseToolbarButton (icon, name));
