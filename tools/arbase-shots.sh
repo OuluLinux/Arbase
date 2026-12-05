@@ -270,6 +270,7 @@ if [ -n "$ACTIONS" ]; then
 			key)    xdotool key "$rest"; sleep 1 ;;
 			type)   xdotool type --delay 90 "$rest"; sleep 1 ;;
 			wait)   sleep "$rest" ;;
+			shot)   sleep 1; capture "$rest" ;;  # shot NAME: capture the screen at this point of the actions
 			capture) capture "$rest" ;;
 			mcp)    "$REPO/tools/arbase-mcp.sh" "$MCP_PORT" $rest >>"$OUT/mcp.log" 2>&1; echo "--- mcp $rest" >>"$OUT/mcp.log"; sleep 1 ;;  # mcp TOOL JSON-ARGS
 			focus)  xdotool windowfocus --sync "$MAIN" 2>/dev/null || true; sleep 1 ;;  # X input focus: no window manager
