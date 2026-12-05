@@ -1595,10 +1595,18 @@ Editor::add_section_context_items (Gtk::Menu_Helpers::MenuList& items)
 }
 
 /* Arbase 7.3: "Menu..." in the clip palette opens the clip menu the right click would have shown */
-static void
-cubase_clip_menu_popup (Gtk::Menu* menu, int button, int32_t time)
+static bool
+cubase_clip_menu_popup_idle (Gtk::Menu* menu)
 {
-	menu->popup (button, time);
+	/* button 0: the menu stays open until the next click (the palette's press is already over) */
+	menu->popup (0, GDK_CURRENT_TIME);
+	return false;
+}
+
+static void
+cubase_clip_menu_popup (Gtk::Menu* menu, int, int32_t)
+{
+	Glib::signal_idle ().connect (sigc::bind (sigc::ptr_fun (&cubase_clip_menu_popup_idle), menu));
 }
 
 void
@@ -1697,8 +1705,8 @@ Editor::popup_track_context_menu (int button, int32_t time, ItemType item_type, 
 	sensitize_the_right_region_actions (false);
 
 	in_track_context_menu = true;
-	/* Arbase 7.3: the clip palette crashes or stalls Ardour on a clip right-click (not resolved); it is opt-in until fixed */
-	if (cubase_ui_style_active () && !with_selection && getenv ("ARBASE_CLIP_PALETTE")
+	/* Arbase 7.3: the clip palette in Classic; ARBASE_CLIP_PALETTE=0 turns it off */
+	if (cubase_ui_style_active () && !with_selection && !(getenv ("ARBASE_CLIP_PALETTE") && !strcmp (getenv ("ARBASE_CLIP_PALETTE"), "0"))
 	    && (item_type == RegionItem || item_type == RegionViewName || item_type == RegionViewNameHighlight)) {
 		/* Arbase 7.3: the Classic clip palette comes first; "Menu..." opens the clip menu */
 		cubase_clip_palette_show (context_click_event.button.x_root, context_click_event.button.y_root, sigc::bind (sigc::ptr_fun (&cubase_clip_menu_popup), menu, button, time));
