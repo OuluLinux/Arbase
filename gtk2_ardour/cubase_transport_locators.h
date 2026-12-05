@@ -31,9 +31,15 @@ private:
 	ArdourWidgets::ArdourButton _punch_out_button;
 	ArdourWidgets::ArdourButton _go_left_button;
 	ArdourWidgets::ArdourButton _go_right_button;
-	Gtk::SpinButton _pre_roll_spin;  /* seconds; the RC setting preroll-seconds (negative = bars: shown as 0) */
-	Gtk::Label* _post_roll_label;    /* Ardour has no post-roll setting: NEW, not wired */
+	Gtk::SpinButton _pre_roll_spin;  /* the RC setting preroll-seconds, or its bar count (see _roll_in_bars) */
+	ArdourWidgets::ArdourButton _pre_roll_unit; /* "s" or "bars": a negative preroll-seconds means bars */
+	Gtk::SpinButton _post_roll_spin; /* GUI-only post-roll, seconds, kept in the session extra XML */
+	bool _roll_in_bars;
+	bool _updating_rolls;
 	void pre_roll_changed ();
+	void pre_roll_unit_clicked ();
+	void post_roll_changed ();
+	void load_rolls ();
 
 	bool _updating; /* true while the clocks are set from the session, so they do not write back */
 
