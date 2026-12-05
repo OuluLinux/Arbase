@@ -240,6 +240,9 @@ private:
 
 	ArdourWidgets::ArdourButton name_button;
 	ArdourWidgets::ArdourButton _comment_button;
+	ArdourWidgets::ArdourButton _cubase_freeze; /* Arbase 8.4b: Freeze / Unfreeze (Classic, tracks only) */
+	void cubase_freeze_clicked ();
+	void cubase_freeze_update ();
 	ArdourWidgets::ArdourKnob   trim_control;
 
 	Gtk::Menu* _master_volume_menu;

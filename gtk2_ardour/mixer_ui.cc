@@ -695,6 +695,9 @@ Mixer_UI::add_stripables (StripableList& slist)
 					} else {
 						monitor_section_attached ();
 					}
+					if (cubase_ui_style_active ()) { /* 8.4b: the Classic common panel replaces the upstream monitor section */
+						ActionManager::get_toggle_action ("Mixer", "ToggleMonitorSection")->set_active (false);
+					}
 
 					route->DropReferences.connect (*this, invalidator(*this), std::bind (&Mixer_UI::monitor_section_going_away, this), gui_context());
 

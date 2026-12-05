@@ -3968,6 +3968,25 @@ Editor::freeze_thread ()
 	return 0;
 }
 
+/* Arbase 8.4b: Freeze or Unfreeze the track of this route, through the same route freeze as the track menu */
+void
+Editor::cubase_toggle_freeze (std::shared_ptr<ARDOUR::Stripable> s)
+{
+	if (!_session || !s) {
+		return;
+	}
+	RouteTimeAxisView* rtav = dynamic_cast<RouteTimeAxisView*> (get_stripable_time_axis_by_id (s->id ()));
+	if (!rtav || !rtav->is_track ()) {
+		return;
+	}
+	clicked_routeview = rtav;
+	if (rtav->track ()->freeze_state () == Track::Frozen) {
+		unfreeze_route ();
+	} else {
+		freeze_route ();
+	}
+}
+
 void
 Editor::freeze_route ()
 {
