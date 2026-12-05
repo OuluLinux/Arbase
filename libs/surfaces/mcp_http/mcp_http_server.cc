@@ -8073,7 +8073,35 @@ MCPHttpServer::dispatch_jsonrpc (const std::string& payload) const
 		}
 
 		std::string session_tool_response;
-		if (dispatch_session_tool_call (_session, tool_name, root, id, session_tool_response)) {
+		if (tool_name == "session/undo" || tool_name == "session/redo") {
+			/* 1.8: undo and redo change the selection and the GUI, so they run on the GUI event loop and this
+			 * thread waits for them. Called here on the MCP thread, a region-mute undo aborted GTK
+			 * (CairoWidget::set_dirty from CubaseInfoLine::refresh). */
+			bool handled = false;
+			if (_event_loop) {
+				std::mutex              done_mutex;
+				std::condition_variable done_cv;
+				bool                    done = false;
+				const bool queued = _event_loop->call_slot (MISSING_INVALIDATOR, [&] () {
+					handled = dispatch_session_tool_call (_session, tool_name, root, id, session_tool_response);
+					{
+						std::lock_guard<std::mutex> lk (done_mutex);
+						done = true;
+					}
+					done_cv.notify_one (); });
+				if (queued) {
+					std::unique_lock<std::mutex> lk (done_mutex);
+					done_cv.wait (lk, [&] { return done; });
+				} else {
+					handled = dispatch_session_tool_call (_session, tool_name, root, id, session_tool_response);
+				}
+			} else {
+				handled = dispatch_session_tool_call (_session, tool_name, root, id, session_tool_response);
+			}
+			if (handled) {
+				return session_tool_response;
+			}
+		} else if (dispatch_session_tool_call (_session, tool_name, root, id, session_tool_response)) {
 			return session_tool_response;
 		}
 

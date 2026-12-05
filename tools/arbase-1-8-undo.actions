@@ -1,0 +1,16 @@
+# Arbase 1.8: MCP session/undo after a region mute (Shift+Y = Arbase/arbase-mute, on the selected region).
+# Before the fix this aborted Ardour (SIGABRT in CairoWidget::set_dirty, from the MCP thread).
+# Use: tools/arbase-shots.sh --wm --fixture --mcp --ui-style cubase --actions tools/arbase-1-8-undo.actions ...
+focus
+wait 8
+key ctrl+a
+wait 2
+key shift+y
+wait 2
+mcp session/undo {}
+wait 2
+mcp session/redo {}
+wait 2
+mcp session/get_info {}
+wait 1
+shot undo
