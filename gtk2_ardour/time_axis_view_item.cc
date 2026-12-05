@@ -25,6 +25,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include "cubase_ui_style.h" /* Arbase 7.4 */
 #include <utility>
 
 #include "pbd/error.h"
@@ -683,7 +684,7 @@ TimeAxisViewItem::get_fill_color () const
 		return UIConfiguration::instance().color ("selected region base");
 	} else if (_recregion) {
 		return UIConfiguration::instance().color ("recording rect");
-	} else if (!UIConfiguration::instance().get_color_regions_using_track_color()) {
+	} else if (!cubase_ui_style_active () && !UIConfiguration::instance().get_color_regions_using_track_color()) { /* Arbase 7.4: Classic always uses the track colour */
 		return UIConfiguration::instance().color_mod (fill_color_name, mod_name);
 	}
 	return UIConfiguration::instance().color_mod (fill_color, mod_name);

@@ -408,7 +408,7 @@ AudioRegionView::get_fill_color () const
 		c = UIConfiguration::instance().color ("selected region base");
 	} else if (_recregion) {
 		return UIConfiguration::instance().color ("recording rect");
-	} else if (!UIConfiguration::instance().get_color_regions_using_track_color()) {
+	} else if (!cubase_ui_style_active () && !UIConfiguration::instance().get_color_regions_using_track_color()) { /* Arbase 7.4: Classic always uses the track colour */
 		c = UIConfiguration::instance().color (fill_color_name);
 	} else {
 		c = fill_color;
