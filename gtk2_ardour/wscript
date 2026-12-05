@@ -93,6 +93,8 @@ gtk2_ardour_sources = [
         'cubase_transport_meters.cc',  # Arbase 6.1 step 5
         'cubase_postroll.cc',  # Arbase 6.2 post-roll
         'cubase_menus.cc',  # Arbase 7.1 Classic menu stubs
+        'cubase_clip_palette.cc',  # Arbase 7.3 clip palette (12 tools)
+        'cubase_ruler_menu.cc',  # Arbase 7.3 ruler format menu
         'cubase_transport_markers.cc',  # Arbase 6.1 step 5
         'cubase_transport_tempo.cc',  # Arbase 6.1 step 5
         'cubase_transport_master.cc',  # Arbase 6.1 master slider

@@ -38,6 +38,7 @@ Rule (UPSTREAM.md, rule 5): every change to an upstream file is listed here, wit
 | `gtk2_ardour/editor.cc` (5.5) | a guarded 3-line call that attaches the zoom preset menu to the zoom-in button (Classic style only), and one include | Cubase zoom presets (right-click the zoom-in button) | 5.5 |
 | `gtk2_ardour/editor_actions.cc` (1.7) | a guarded call `cubase_register_actions` in `Editor::register_actions` (Classic style only), and one include | registers the `Arbase/arbase-mute`, `arbase-erase`, `arbase-glue` actions so the harness can bind keys | 1.7 |
 | `gtk2_ardour/audio_region_view.cc` (5.6) | two guarded hooks: the region fill and the waveform background use the region colour (Classic style only), and two includes | Cubase Colorize | 5.6 |
+| `gtk2_ardour/editor.cc` (7.3) | `popup_track_context_menu` builds the clip palette in Classic; `add_region_context_items` guards a null PopupRegionMenu (not in cubase.menus) | the Classic clip palette and the region right-click; a null submenu crashed Ardour | 7.3 |
 | `gtk2_ardour/midi_region_view.cc` (5.6) | one guarded hook in the fill (Classic style only), and two includes | Cubase Colorize | 5.6 |
 | `gtk2_ardour/editor_canvas.cc` (5.6) | a guarded block at the top of `Editor::which_mode_cursor` (Classic style only, and only when a Cubase tool is active), and two includes | tool cursors: each Cubase tool shows its own canvas cursor | 5.6 |
 | `gtk2_ardour/wscript` (5.3 part) | adds `cubase_inspector.cc` to the sources | build the Inspector | 5.3 |

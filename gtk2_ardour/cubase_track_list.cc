@@ -230,6 +230,9 @@ cubase_add_track_menu (Editor& editor, GdkEventButton* ev)
 	add_menu_item (*menu, _("Add Tempo Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Tempo track"))));
 	add_menu_item (*menu, _("Add Transpose Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Transpose track"))));
 	add_menu_item (*menu, _("Add Video Track"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Video track"))));
+	menu->items ().push_back (Gtk::Menu_Helpers::SeparatorElem ());
+	add_menu_item (*menu, _("Show All Automation"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Show All Automation"))));
+	add_menu_item (*menu, _("Hide All Automation"), bind (sigc::ptr_fun (&add_menu_not_yet), std::string (_("Hide All Automation"))));
 	menu->show_all ();
 	menu->popup (ev->button, ev->time);
 }
