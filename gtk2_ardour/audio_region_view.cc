@@ -30,6 +30,8 @@
 
 #include <ytkmm/ytkmm.h>
 
+#include "cubase_region_color.h"
+#include "cubase_ui_style.h"
 #include "ardour/playlist.h"
 #include "ardour/audioregion.h"
 #include "ardour/audiosource.h"
@@ -401,6 +403,13 @@ AudioRegionView::get_fill_color () const
 		c = UIConfiguration::instance().color (fill_color_name);
 	} else {
 		c = fill_color;
+	}
+
+	if (cubase_ui_style_active ()) {
+		uint32_t cc;
+		if (cubase_region_color (_region, cc)) {
+			c = cc; /* Arbase 5.6: Colorize */
+		}
 	}
 
 	if (_region->transient ()) {
@@ -1768,6 +1777,10 @@ AudioRegionView::set_some_waveform_colors (vector<ArdourWaveView::WaveView*>& wa
 
 	/* use track/region color to fill wform */
 	fill = fill_color;
+	uint32_t cc;
+	if (cubase_ui_style_active () && cubase_region_color (_region, cc)) {
+		fill = cc; /* Arbase 5.6: the waveform background follows the region colour */
+	}
 	fill = UINT_INTERPOLATE (fill, UIConfiguration::instance().color ("waveform fill"), 0.5);
 
 	/* set outline */

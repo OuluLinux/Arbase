@@ -23,6 +23,7 @@
 #include "selection.h"
 
 #include "cubase_edit_tools.h"
+#include "cubase_region_color.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
 #include "ardour/track.h"
@@ -47,6 +48,7 @@ mode_for (CubaseEditTool t)
 	case CubaseEditErase:
 	case CubaseEditZoom:
 	case CubaseEditMute:
+	case CubaseEditColorize:
 	case CubaseEditScrub:
 		return Editing::MouseObject;
 	case CubaseEditTimeWarp:
@@ -110,6 +112,21 @@ erase_region (Editor& editor, RegionView* rv)
 {
 	regions_for_press (editor, rv);
 	editor.cubase_remove_selected_regions ();
+}
+
+/* Colorize: give the pressed region (or every region of the selection it belongs to) the current
+ * colour preset. The whole press is one undo step. */
+static void
+colorize_region (Editor& editor, RegionView* rv)
+{
+	RegionSelection rs = regions_for_press (editor, rv);
+	uint32_t const c = cubase_color_preset (cubase_current_color_index ());
+
+	editor.begin_reversible_command (_("Colorize regions"));
+	for (RegionSelection::iterator i = rs.begin (); i != rs.end (); ++i) {
+		cubase_set_region_color (*editor.session (), (*i)->region (), c);
+	}
+	editor.commit_reversible_command ();
 }
 
 /* Glue: join the region with the region that starts where it ends, on the same track. */
@@ -198,6 +215,9 @@ cubase_tool_event (Editor& editor, GdkEvent* event, ArdourCanvas::Item* item, It
 	case CubaseEditMute:
 		toggle_mute (editor, rv);
 		return true;
+	case CubaseEditColorize:
+		colorize_region (editor, rv);
+		return true;
 	case CubaseEditErase:
 		erase_region (editor, rv);
 		return true;
@@ -254,6 +274,7 @@ view_for_action (Editor& editor)
 static void action_mute (Editor* e) { if (RegionView* rv = view_for_action (*e)) toggle_mute (*e, rv); }
 static void action_erase (Editor* e) { if (RegionView* rv = view_for_action (*e)) erase_region (*e, rv); }
 static void action_glue (Editor* e) { if (RegionView* rv = view_for_action (*e)) glue_region (*e, rv); }
+static void action_colorize (Editor* e) { if (RegionView* rv = view_for_action (*e)) colorize_region (*e, rv); }
 
 void
 cubase_register_actions (Editor& editor, void* bindings)
@@ -262,5 +283,6 @@ cubase_register_actions (Editor& editor, void* bindings)
 	ActionManager::register_action (group, "arbase-mute", _("Arbase: Mute region"), sigc::bind (sigc::ptr_fun (action_mute), &editor));
 	ActionManager::register_action (group, "arbase-erase", _("Arbase: Erase region"), sigc::bind (sigc::ptr_fun (action_erase), &editor));
 	ActionManager::register_action (group, "arbase-glue", _("Arbase: Glue region"), sigc::bind (sigc::ptr_fun (action_glue), &editor));
+	ActionManager::register_action (group, "arbase-colorize", _("Arbase: Colorize region"), sigc::bind (sigc::ptr_fun (action_colorize), &editor));
 }
 
