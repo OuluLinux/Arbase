@@ -13,6 +13,8 @@ class CubaseTransportTimes;
 class CubaseTransportMeters;
 class CubaseTransportMarkers;
 class CubaseTransportTempo;
+class CubaseTransportMaster;
+class CubaseTransportRecording;
 
 /* The floating transport window of the Classic style. It is a BigTransportWindow (same toggle action, same WM
  * proxy), created by the factory when the Classic style is active. Its content is laid out in named slots, one
@@ -40,6 +42,8 @@ private:
 	CubaseTransportMeters* _meters;
 	CubaseTransportMarkers* _markers;
 	CubaseTransportTempo* _tempo;
+	CubaseTransportMaster* _master;
+	CubaseTransportRecording* _recording;
 	Gtk::Box* _slot_times;
 	Gtk::Box* _slot_tempo;
 	Gtk::Box* _slot_markers;

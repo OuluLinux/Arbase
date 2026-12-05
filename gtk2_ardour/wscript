@@ -94,6 +94,8 @@ gtk2_ardour_sources = [
         'cubase_postroll.cc',  # Arbase 6.2 post-roll
         'cubase_transport_markers.cc',  # Arbase 6.1 step 5
         'cubase_transport_tempo.cc',  # Arbase 6.1 step 5
+        'cubase_transport_master.cc',  # Arbase 6.1 master slider
+        'cubase_transport_recording.cc',  # Arbase 6.1 record modes
         'cubase_quantize.cc',
         'cubase_inspector.cc',
         'cubase_ui_style.cc',
