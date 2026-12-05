@@ -8,6 +8,9 @@
  */
 
 
+#include <cstdlib>
+#include <iostream>
+
 #include "pbd/i18n.h"
 
 #include "ardour/playlist.h"
@@ -67,6 +70,45 @@ mode_for (CubaseEditTool t)
 	return Editing::MouseObject;
 }
 
+/* Arbase 7.2 test hook: with ARBASE_TRACE_TOOLS set, each tool action logs its name on stderr
+ * (tools/arbase-7-2-key-check.sh reads the log). Nothing is logged otherwise. */
+static const char*
+tool_trace_name (CubaseEditTool t)
+{
+	switch (t) {
+	case CubaseEditNone:      return "none";
+	case CubaseEditGlue:      return "glue";
+	case CubaseEditErase:     return "erase";
+	case CubaseEditZoom:      return "zoom";
+	case CubaseEditMute:      return "mute";
+	case CubaseEditTimeWarp:  return "timewarp";
+	case CubaseEditLine:      return "line";
+	case CubaseEditScrub:     return "scrub";
+	case CubaseEditColorize:  return "colorize";
+	}
+	return "unknown";
+}
+
+static const char*
+mouse_trace_name (Editing::MouseMode m)
+{
+	switch (m) {
+	case Editing::MouseObject: return "object";
+	case Editing::MouseRange:  return "range";
+	case Editing::MouseCut:    return "split";
+	case Editing::MouseDraw:   return "draw";
+	default:                   return "mode";
+	}
+}
+
+static void
+trace_tool (const char* name)
+{
+	if (getenv ("ARBASE_TRACE_TOOLS")) {
+		std::cerr << "arbase-tool: " << name << std::endl;
+	}
+}
+
 } /* anonymous namespace */
 
 sigc::signal<void>&
@@ -80,6 +122,7 @@ void
 cubase_edit_tool_select (Editor& editor, CubaseEditTool tool)
 {
 	selected = tool;
+	trace_tool (tool_trace_name (tool));
 	editor.set_mouse_mode (mode_for (tool), true);
 	/* The toolbar buttons follow the tool; the actions change it without a button click. */
 	cubase_tool_changed ().emit ();
@@ -89,6 +132,7 @@ void
 cubase_edit_mouse_mode (Editor& editor, Editing::MouseMode mode)
 {
 	selected = CubaseEditNone;
+	trace_tool (mouse_trace_name (mode));
 	editor.set_mouse_mode (mode, true);
 	cubase_tool_changed ().emit ();
 }

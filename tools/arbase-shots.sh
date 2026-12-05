@@ -170,7 +170,10 @@ KEYS_FILE="$WORK/arbase-test.keys"
 if [ "$MCP" -eq 1 ]; then
 	# Insert the Arbase test bindings into the Global block of the stock file (Space, the transport key, is
 # bound there, so this block is active in the editor).
-	python3 - "$REPO/build/gtk2_ardour/ardour.keys" "$KEYS_FILE" <<'PYKEYS'
+	# Arbase 7.2: the Classic style runs the Cubase key set, so the test keys go into that file
+	BASE_KEYS="$REPO/build/gtk2_ardour/ardour.keys"
+	[ "$UI_STYLE" = "cubase" ] && BASE_KEYS="$REPO/build/gtk2_ardour/cubase.keys"
+	python3 - "$BASE_KEYS" "$KEYS_FILE" <<'PYKEYS'
 import sys
 src, dst = sys.argv[1], sys.argv[2]
 text = open(src, encoding="utf-8").read()
