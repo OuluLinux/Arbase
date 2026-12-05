@@ -114,6 +114,7 @@
 #include "editing.h"
 #include "editing_convert.h"
 #include "editor.h"
+#include "cubase_folder_row.h" /* Arbase 5.10b */
 #include "cubase_layout.h"
 #include "cubase_toolbar.h"
 #include "cubase_info_line.h"
@@ -4882,6 +4883,8 @@ Editor::add_stripables (StripableList& sl)
 	if (show_editor_mixer_when_tracks_arrive && !new_selection.empty()) {
 		show_editor_mixer (true);
 	}
+
+	cubase_folder_rows_sync (*this); /* Arbase 5.10b: folder rows for folders that have none */
 }
 
 void
@@ -5071,14 +5074,30 @@ Editor::show_track_in_display (TimeAxisView* tv, bool move_into_view)
 
 struct TrackViewStripableSorter
 {
+  /* Arbase 5.10b: a folder row (GUI-only, no stripable) sorts with its first member and comes before it. */
+  static bool sort_key (TimeAxisView const* tav, std::shared_ptr<ARDOUR::Stripable>& key, bool& folder) {
+		folder = cubase_folder_row_sort_key (tav, key);
+		if (folder) {
+			return true;
+		}
+		StripableTimeAxisView const* stav = dynamic_cast<StripableTimeAxisView const*>(tav);
+		key = stav ? stav->stripable () : std::shared_ptr<ARDOUR::Stripable> ();
+		return stav != 0;
+  }
+
   bool operator() (const TimeAxisView* tav_a, const TimeAxisView *tav_b)
   {
-    StripableTimeAxisView const* stav_a = dynamic_cast<StripableTimeAxisView const*>(tav_a);
-    StripableTimeAxisView const* stav_b = dynamic_cast<StripableTimeAxisView const*>(tav_b);
-    assert (stav_a && stav_b);
-
-    std::shared_ptr<ARDOUR::Stripable> const& a = stav_a->stripable ();
-    std::shared_ptr<ARDOUR::Stripable> const& b = stav_b->stripable ();
+    std::shared_ptr<ARDOUR::Stripable> a, b;
+    bool fa = false, fb = false;
+    sort_key (tav_a, a, fa);
+    sort_key (tav_b, b, fb);
+    if (!a || !b) {
+      /* an empty folder row, or a view without a stripable: they go last */
+      return bool (a) && !bool (b);
+    }
+    if (a == b) {
+      return fa && !fb; /* the folder row before its first member */
+    }
     return ARDOUR::Stripable::Sorter () (a, b);
   }
 };
