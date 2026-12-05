@@ -423,7 +423,10 @@ transport_state_json (ARDOUR::Session& session)
 	ss << "{\"rolling\":" << (session.transport_rolling () ? "true" : "false")
 	   << ",\"speed\":" << session.transport_speed ()
 	   << ",\"sample\":" << session.transport_sample ()
-	   << ",\"state\":\"" << transport_state_string (session) << "\"}";
+	   << ",\"state\":\"" << transport_state_string (session) << "\""
+	   /* Arbase 7.2: loop play and global record enable, for the Classic key check */
+	   << ",\"loop\":" << (session.get_play_loop () ? "true" : "false")
+	   << ",\"record\":" << (session.get_record_enabled () ? "true" : "false") << "}";
 	return ss.str ();
 }
 
