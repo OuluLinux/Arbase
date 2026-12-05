@@ -21,15 +21,20 @@
 #include "cubase_snap.h" /* Arbase 5.7 */
 #include "cubase_quantize.h" /* Arbase 5.7 */
 #include "cubase_project_area.h" /* Arbase 5.5a */
+#include "cubase_folder.h" /* Arbase 5.10 */
+#include <algorithm>
 #include "ui_config.h"
 #include "ardour/rc_configuration.h"
 #include "ardour/types.h"
 #include <functional>
+#include <list>
 #include <memory>
 #include <ytkmm/menu.h>
 #include <ytkmm/menuitem.h>
 #include <ytkmm/separatormenuitem.h>
 #include "cubase_ui_style.h"
+#include "selection.h"
+#include "route_time_axis.h"
 #include "editing.h"
 #include "editor.h"
 
@@ -165,6 +170,11 @@ public:
 		set_tooltip (*rows, _("Track rows: height of all tracks in 1 to 4 rows, Zoom Tracks Full, Show n tracks, Lock Track Heights"));
 		rows->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::rows_menu), false);
 		pack_start (*rows, false, false);
+		/* Folder (5.10): a folder over the selected tracks, collapse and expand (cubase_folder.cc) */
+		ArdourButton* folder = Gtk::manage (new ArdourButton (_("Folder"), ArdourButton::default_elements, false));
+		set_tooltip (*folder, _("Folder tracks: make a folder of the selected tracks, collapse or expand the folder"));
+		folder->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::folder_menu), false);
+		pack_start (*folder, false, false);
 
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
@@ -365,6 +375,64 @@ public:
 		static char const* labels[] = { "Playhead", "Mouse", "Marker" };
 		static char const* actions[] = { "edit-at-playhead", "edit-at-mouse", "edit-at-selected-marker" };
 		return popup_entries (ev, labels, actions, 3, _edit_point);
+	}
+
+	/* the routes of the selected tracks, in selection order */
+	std::list<std::shared_ptr<ARDOUR::Route> > selected_routes () {
+		std::list<std::shared_ptr<ARDOUR::Route> > rs;
+		TrackSelection const& ts = _editor.get_selection ().tracks;
+		for (TrackSelection::const_iterator i = ts.begin (); i != ts.end (); ++i) {
+			RouteTimeAxisView* rtav = dynamic_cast<RouteTimeAxisView*> (*i);
+			/* the master and monitor are not tracks: a folder holds tracks only */
+			if (rtav && !rtav->route ()->is_master () && !rtav->route ()->is_monitor ()) {
+				rs.push_back (rtav->route ());
+			}
+		}
+		return rs;
+	}
+
+	bool folder_menu (GdkEventButton* ev) {
+		if (ev->button != 1 && ev->button != 3) {
+			return false;
+		}
+		Gtk::Menu* menu = Gtk::manage (new Gtk::Menu);
+		Gtk::MenuItem* make = Gtk::manage (new Gtk::MenuItem (_("Folder from Selected Tracks")));
+		make->signal_activate ().connect ([this] () {
+			std::list<std::shared_ptr<ARDOUR::Route> > rs = selected_routes ();
+			if (_editor.session () && !rs.empty ()) {
+				std::shared_ptr<ARDOUR::RouteGroup> g = cubase_folder_create (*_editor.session (), rs);
+				/* select the members, so the Collapse and Expand items act on this folder */
+				TrackViewList tvl;
+				for (TrackViewList::const_iterator v = _editor.get_track_views ().begin (); v != _editor.get_track_views ().end (); ++v) {
+					RouteTimeAxisView* rtav = dynamic_cast<RouteTimeAxisView*> (*v);
+					if (rtav && g && std::find (rs.begin (), rs.end (), rtav->route ()) != rs.end ()) {
+						tvl.push_back (*v);
+					}
+				}
+				_editor.get_selection ().set (tvl);
+			}
+		});
+		menu->append (*make);
+		/* one item per folder in the session: a folder is found by name, not by the selection (hidden tracks drop out of it) */
+		if (_editor.session ()) {
+			for (ARDOUR::RouteGroupList::const_iterator gi = _editor.session ()->route_groups ().begin (); gi != _editor.session ()->route_groups ().end (); ++gi) {
+				std::shared_ptr<ARDOUR::RouteGroup> g = *gi;
+				if (!cubase_folder_is_folder (*_editor.session (), *g)) {
+					continue;
+				}
+				bool collapsed = cubase_folder_collapsed (*_editor.session (), *g);
+				Gtk::MenuItem* mi = Gtk::manage (new Gtk::MenuItem ((collapsed ? _("Expand ") : _("Collapse ")) + g->name ()));
+				mi->signal_activate ().connect ([this, g, collapsed] () {
+					if (_editor.session ()) {
+						cubase_folder_set_collapsed (*_editor.session (), *g, !collapsed);
+					}
+				});
+				menu->append (*mi);
+			}
+		}
+		menu->show_all ();
+		menu->popup (ev->button, ev->time);
+		return true;
 	}
 
 	bool rows_menu (GdkEventButton* ev) {

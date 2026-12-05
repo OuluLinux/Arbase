@@ -264,7 +264,8 @@ if [ -n "$ACTIONS" ]; then
 		case "$verb" in
 			click)  xdotool mousemove ${rest% *} ${rest#* } click 1; sleep 1 ;;
 			rclick) xdotool mousemove ${rest% *} ${rest#* } click 3; sleep 1 ;;
-			dclick) xdotool mousemove ${rest% *} ${rest#* } click --repeat 3 --delay 120 1; sleep 1 ;;
+			ctrlclick) set -- $rest; xdotool mousemove $1 $2 keydown ctrl click 1 keyup ctrl; sleep 1 ;;  # ctrlclick X Y: click with Ctrl held (adds a track to the selection)
+		dclick) xdotool mousemove ${rest% *} ${rest#* } click --repeat 3 --delay 120 1; sleep 1 ;;
 			move)   xdotool mousemove ${rest% *} ${rest#* }; sleep 1 ;;  # enter a button before a click
 			drag)   set -- $rest; xdotool mousemove $1 $2 mousedown 1; sleep 0.5; xdotool mousemove --sync $3 $4; sleep 0.5; xdotool mouseup 1; sleep 1 ;;  # drag X1 Y1 X2 Y2
 			key)    xdotool key "$rest"; sleep 1 ;;
