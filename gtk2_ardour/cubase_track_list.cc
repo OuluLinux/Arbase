@@ -234,9 +234,8 @@ cubase_add_track_menu (Editor& editor, GdkEventButton* ev)
 	menu->popup (ev->button, ev->time);
 }
 
-void
-cubase_track_list_attach (Editor& editor, Gtk::Table& edit_packer)
+Gtk::Widget*
+cubase_track_list_make (Editor& editor)
 {
-	CubaseTrackList* tl = new CubaseTrackList (editor);
-	edit_packer.attach (*manage (tl), 1, 2, 0, 1, Gtk::FILL, Gtk::SHRINK, 0, 0);
+	return manage (new CubaseTrackList (editor));
 }

@@ -1266,9 +1266,10 @@ Editor::parameter_changed (std::string p)
 	} else if (p == "show-group-tabs") {
 
 		bool const s = _session ? _session->config.get_show_group_tabs () : true;
-		if (s) {
+		if (s && !cubase_ui_style_active ()) {
 			_group_tabs->show ();
 		} else {
+			/* Arbase 7.4: Classic has no group tab column */
 			_group_tabs->hide ();
 		}
 

@@ -524,13 +524,22 @@ Editor::Editor ()
 	/* labels for the time bars */
 	if (cubase_ui_style_active ()) {
 		/* Arbase 5.4a: the ruler labels move one column right; the Track List toolbar takes the corner */
-		edit_packer.attach (time_bars_event_box, 2, 3, 0, 1, FILL, SHRINK, 5, 0);
-		cubase_track_list_attach (*this, edit_packer);
+		/* Arbase 7.4: the Track List toolbar sits above the track headers (Cubase 5), so it shares column 2
+		 * with the ruler labels; column 1 stays empty and takes no width in Classic */
+		Gtk::VBox* head = manage (new Gtk::VBox);
+		head->pack_start (*cubase_track_list_make (*this), false, false);
+		head->pack_start (time_bars_event_box, true, true, 0);
+		edit_packer.attach (*head, 2, 3, 0, 1, FILL, SHRINK, 0, 0);
 	} else {
 		edit_packer.attach (time_bars_event_box,     1, 3, 0, 1,    FILL,        SHRINK,      5, 0);
 	}
 	/* track controls */
 	edit_packer.attach (*_group_tabs,            1, 2, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
+	if (cubase_ui_style_active ()) {
+		/* Arbase 7.4: the empty group tab column beside the track headers is not in Cubase 5 */
+		_group_tabs->set_no_show_all (true);
+		_group_tabs->hide ();
+	}
 	edit_packer.attach (controls_layout,         2, 3, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
 	/* canvas */
 	edit_packer.attach (*_track_canvas_viewport, 3, 4, 0, 2,    FILL|EXPAND, FILL|EXPAND, 0, 0);
