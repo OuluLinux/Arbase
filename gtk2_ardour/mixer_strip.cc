@@ -751,6 +751,10 @@ MixerStrip::set_route (std::shared_ptr<Route> rt)
 	add_events (Gdk::BUTTON_RELEASE_MASK);
 
 	processor_box.show ();
+	if (cubase_ui_style_active ()) { /* Arbase 8.2c: the inserts and sends are in the 8.3 Extended view, not the normal strip */
+		processor_box.set_no_show_all (true);
+		processor_box.hide ();
+	}
 
 	if (!route()->is_master() && !route()->is_monitor()) {
 		/* we don't allow master or control routes to be hidden */

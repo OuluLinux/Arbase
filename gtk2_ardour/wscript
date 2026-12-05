@@ -101,6 +101,7 @@ gtk2_ardour_sources = [
         'cubase_transport_recording.cc',  # Arbase 6.1 record modes
         'cubase_auto_quantize.cc',  # Arbase 6.5 auto quantize (MIDI)
         'cubase_mixer_strip.cc',  # Arbase 8.2 Classic mixer strip row order
+        'cubase_common_panel.cc',  # Arbase 8.2c Classic common panel
         'cubase_quantize.cc',
         'cubase_inspector.cc',
         'cubase_ui_style.cc',

@@ -229,6 +229,7 @@ private:
 	Gtk::Label            vca_label;
 	Gtk::EventBox         vca_scroller_base;
 	Gtk::HBox             out_packer;
+	class CubaseCommonPanel* _cubase_common_panel; /* Arbase 8.2c: Classic common panel (left of master) */
 
 	Gtk::Notebook             _sidebar_notebook;
 	ArdourWidgets::MetaButton _sidebar_pager1;
