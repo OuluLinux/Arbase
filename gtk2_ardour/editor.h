@@ -195,6 +195,7 @@ public:
 	void add_to_idle_resize (TimeAxisView*, int32_t);
 
 	StripableTimeAxisView* get_stripable_time_axis_by_id (const PBD::ID& id) const;
+	void cubase_toggle_freeze (std::shared_ptr<ARDOUR::Stripable>); /* Arbase 8.4b */
 
 	void consider_auditioning (std::shared_ptr<ARDOUR::Region>);
 	void hide_a_region (std::shared_ptr<ARDOUR::Region>);

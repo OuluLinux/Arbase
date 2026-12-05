@@ -138,10 +138,13 @@ public:
 		_solo.set_text (_("Solo"));
 		_mute.signal_clicked.connect (sigc::mem_fun (*this, &CubaseInspector::mute_clicked));
 		_solo.signal_clicked.connect (sigc::mem_fun (*this, &CubaseInspector::solo_clicked));
+		_freeze.set_text (_("Freeze")); /* Arbase 8.4b: the route freeze, as the track menu's */
+		_freeze.signal_clicked.connect (sigc::mem_fun (*this, &CubaseInspector::freeze_clicked));
 
 		Gtk::HBox* buttons = manage (new Gtk::HBox (false, 4));
 		buttons->pack_start (_mute, false, false);
 		buttons->pack_start (_solo, false, false);
+		buttons->pack_start (_freeze, false, false);
 
 		pack_start (*_track_name, false, false);
 		pack_start (*buttons, false, false);
@@ -164,6 +167,7 @@ private:
 	Gtk::Adjustment         _pan_adj;
 	ArdourButton            _mute;
 	ArdourButton            _solo;
+	ArdourButton            _freeze; /* Arbase 8.4b */
 	Gtk::VBox               _content;
 	std::shared_ptr<Route>  _route;
 	std::shared_ptr<RouteGroup> _folder; /* Arbase 5.10: the folder the selected track is in, or 0 */
@@ -580,7 +584,16 @@ private:
 		_updating = true;
 		_mute.set_active_state (_route->muted_by_self () ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
 		_solo.set_active_state (_route->self_soloed () ? Gtkmm2ext::ExplicitActive : Gtkmm2ext::Off);
+		std::shared_ptr<Track> trk = std::dynamic_pointer_cast<Track> (_route); /* 8.4b: Freeze for tracks only */
+		_freeze.set_visible (trk != 0);
+		_freeze.set_text (trk && trk->freeze_state () == Track::Frozen ? _("Unfreeze") : _("Freeze"));
 		_updating = false;
+	}
+
+	void freeze_clicked () {
+		if (_route) {
+			_editor.cubase_toggle_freeze (_route);
+		}
 	}
 
 	void mute_clicked () {

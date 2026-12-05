@@ -45,6 +45,7 @@
 #include "ardour/amp.h"
 #include "ardour/async_midi_port.h"
 #include "ardour/audio_track.h"
+#include "ardour/track.h" /* Arbase 8.4b */
 #include "ardour/audioengine.h"
 #include "ardour/internal_send.h"
 #include "ardour/io.h"
@@ -350,6 +351,13 @@ MixerStrip::init ()
 	global_vpacker.pack_start (bottom_button_table, Gtk::PACK_SHRINK);
 	global_vpacker.pack_start (output_button, Gtk::PACK_SHRINK);
 	global_vpacker.pack_start (_comment_button, Gtk::PACK_SHRINK);
+
+	/* Arbase 8.4b: Freeze button in the Classic strip (tracks only; the label follows the freeze state) */
+	_cubase_freeze.set_text (_("Freeze"));
+	_cubase_freeze.set_name ("mixer strip button");
+	_cubase_freeze.signal_clicked.connect (sigc::mem_fun (*this, &MixerStrip::cubase_freeze_clicked));
+	global_vpacker.pack_start (_cubase_freeze, Gtk::PACK_SHRINK);
+	_cubase_freeze.set_no_show_all (!cubase_ui_style_active ());
 
 	midi_input_enable_button.set_size_request (PX_SCALE(19), PX_SCALE(19));
 	midi_input_enable_button.set_name ("midi input button");
@@ -1467,9 +1475,27 @@ MixerStrip::set_embedded (bool yn)
 }
 
 void
+MixerStrip::cubase_freeze_clicked ()
+{
+	if (_route) {
+		PublicEditor::instance ().cubase_toggle_freeze (_route);
+	}
+}
+
+void
+MixerStrip::cubase_freeze_update ()
+{
+	std::shared_ptr<AudioTrack> at = audio_track ();
+	bool const track = _route && std::dynamic_pointer_cast<Track> (_route);
+	_cubase_freeze.set_visible (cubase_ui_style_active () && track);
+	_cubase_freeze.set_text (at && at->freeze_state () == AudioTrack::Frozen ? _("Unfreeze") : _("Freeze"));
+}
+
+void
 MixerStrip::map_frozen ()
 {
 	ENSURE_GUI_THREAD (*this, &MixerStrip::map_frozen)
+	cubase_freeze_update ();
 
 	std::shared_ptr<AudioTrack> at = audio_track();
 
