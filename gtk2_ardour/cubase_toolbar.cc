@@ -20,6 +20,7 @@
 #include "cubase_line_shape.h" /* Arbase 5.6 */
 #include "cubase_snap.h" /* Arbase 5.7 */
 #include "cubase_quantize.h" /* Arbase 5.7 */
+#include "cubase_project_area.h" /* Arbase 5.5a */
 #include "ui_config.h"
 #include "ardour/rc_configuration.h"
 #include "ardour/types.h"
@@ -159,6 +160,11 @@ public:
 		set_tooltip (*_zero_x, _("Snap to Zero Crossing: region drags land the region's first zero crossing on the drop point"));
 		_zero_x->signal_clicked.connect (sigc::mem_fun (*this, &CubaseToolbar::toggle_zero_x));
 		pack_start (*_zero_x, false, false);
+		/* Vertical rows (5.5a): 1 to 4 rows of track height, Zoom Tracks Full, Show n tracks, Lock Track Heights */
+		ArdourButton* rows = Gtk::manage (new ArdourButton (_("Rows"), ArdourButton::default_elements, false));
+		set_tooltip (*rows, _("Track rows: height of all tracks in 1 to 4 rows, Zoom Tracks Full, Show n tracks, Lock Track Heights"));
+		rows->signal_button_press_event ().connect (sigc::mem_fun (*this, &CubaseToolbar::rows_menu), false);
+		pack_start (*rows, false, false);
 
 		/* 8. colour picker: NEW */
 		pack_start (*new_item (CubaseToolbarColorSwatch, _("Colour Picker")), false, false);
@@ -359,6 +365,15 @@ public:
 		static char const* labels[] = { "Playhead", "Mouse", "Marker" };
 		static char const* actions[] = { "edit-at-playhead", "edit-at-mouse", "edit-at-selected-marker" };
 		return popup_entries (ev, labels, actions, 3, _edit_point);
+	}
+
+	bool rows_menu (GdkEventButton* ev) {
+		if (ev->button != 1 && ev->button != 3) {
+			return false;
+		}
+		Gtk::Menu* menu = cubase_track_rows_menu (_editor);
+		menu->popup (ev->button, ev->time);
+		return true;
 	}
 
 	void toggle_zero_x () {
