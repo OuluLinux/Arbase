@@ -59,6 +59,7 @@ ArdourFader::ArdourFader (Gtk::Adjustment& adj, int orientation, int fader_lengt
 	, have_explicit_fg (false)
 	, outline_color (0)
 {
+	_cubase_cap = _cubase_cap_default; /* Arbase 4.7 */
 	update_unity_position ();
 
 	add_events (Gdk::TOUCH_UPDATE_MASK);
@@ -235,6 +236,21 @@ ArdourFader::fg_color (Gtk::StateType s)
 	return get_style()->get_fg (s);
 }
 
+bool ArdourFader::_cubase_cap_default = false;
+
+void
+ArdourFader::set_cubase_cap (bool on)
+{
+	_cubase_cap = on;
+	queue_draw ();
+}
+
+void
+ArdourFader::set_cubase_cap_default (bool on)
+{
+	_cubase_cap_default = on;
+}
+
 void
 ArdourFader::render (Cairo::RefPtr<Cairo::Context> const& ctx, cairo_rectangle_t* area)
 {
@@ -325,6 +341,28 @@ ArdourFader::render (Cairo::RefPtr<Cairo::Context> const& ctx, cairo_rectangle_t
 					ds - CORNER_SIZE, h - CORNER_SIZE, CORNER_RADIUS);
 		}
 		cairo_fill (cr);
+	}
+
+	if (_cubase_cap) {
+		/* Arbase 4.7: flat cap across the track, 6 px, with a centre line. The handle sits at the span end. */
+		const int cap = 6;
+		if (_orien == VERT) {
+			const double y = h - ds - cap / 2.0;
+			CairoWidget::set_source_rgb_a (cr, fg_color (get_state()), 1);
+			cairo_rectangle (cr, CORNER_OFFSET, y, w - 2 * CORNER_OFFSET, cap);
+			cairo_fill (cr);
+			CairoWidget::set_source_rgb_a (cr, bg_color (get_state()), 1);
+			cairo_rectangle (cr, CORNER_OFFSET, y + cap / 2.0 - 0.5, w - 2 * CORNER_OFFSET, 1);
+			cairo_fill (cr);
+		} else {
+			const double x = ds - cap / 2.0;
+			CairoWidget::set_source_rgb_a (cr, fg_color (get_state()), 1);
+			cairo_rectangle (cr, x, CORNER_OFFSET, cap, h - 2 * CORNER_OFFSET);
+			cairo_fill (cr);
+			CairoWidget::set_source_rgb_a (cr, bg_color (get_state()), 1);
+			cairo_rectangle (cr, x + cap / 2.0 - 0.5, CORNER_OFFSET, 1, h - 2 * CORNER_OFFSET);
+			cairo_fill (cr);
+		}
 	}
 
 	/* draw the unity-position line if it's not at either end*/
