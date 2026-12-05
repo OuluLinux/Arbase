@@ -13,6 +13,8 @@
 #include "widgets/ardour_button.h"
 #include "widgets/ardour_dropdown.h"
 
+#include "cubase_auto_quantize.h"
+
 class CubaseTransportRecording : public Gtk::VBox, public ARDOUR::SessionHandlePtr
 {
 public:
@@ -24,11 +26,14 @@ public:
 private:
 	ArdourWidgets::ArdourDropdown _mode;
 	ArdourWidgets::ArdourButton _precount;
+	ArdourWidgets::ArdourButton _auto_quantize_btn;
+	CubaseAutoQuantize _auto_quantize;
 	bool _updating;
 	sigc::connection _timer;
 
 	void mode_chosen (ARDOUR::RecordMode);
 	void precount_clicked ();
+	void auto_quantize_clicked ();
 	void sync_from_session ();
 	bool update ();
 };
