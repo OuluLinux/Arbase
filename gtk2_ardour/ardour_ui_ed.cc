@@ -55,6 +55,7 @@
 #include "widgets/tooltips.h"
 
 #include "application_bar.h"
+#include "cubase_ui_style.h" /* Arbase 4.5 */
 #include "ardour_ui.h"
 #include "public_editor.h"
 #include "audio_clock.h"
@@ -931,6 +932,12 @@ ARDOUR_UI::build_menu_bar ()
 	hbox->pack_end (*ev_path, false, false, 6);
 
 	menu_hbox.pack_end (*ev, true, true, 2);
+	/* Arbase 4.5: in the Classic style the session path label (527 px at 100%, 690 px at 125%) makes the menu row
+	 * wider than the screen. The path is in the window title, so the label is hidden there. */
+	if (cubase_ui_style_active ()) {
+		session_path_label.set_no_show_all (true);
+		session_path_label.hide ();
+	}
 
 	menu_bar_base.set_name ("MainMenuBar");
 	menu_bar_base.add (menu_hbox);
