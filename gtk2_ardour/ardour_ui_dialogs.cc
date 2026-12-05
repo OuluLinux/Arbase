@@ -55,6 +55,8 @@
 #include "ardour_ui.h"
 #include "big_clock_window.h"
 #include "big_transport_window.h"
+#include "cubase_transport_panel.h" /* Arbase 6.1 */
+#include "cubase_ui_style.h" /* Arbase 6.1 */
 #include "bundle_manager.h"
 #include "dsp_stats_window.h"
 #include "global_port_matrix.h"
@@ -963,6 +965,9 @@ ARDOUR_UI::create_big_clock_window ()
 BigTransportWindow*
 ARDOUR_UI::create_big_transport_window ()
 {
+	if (cubase_ui_style_active ()) { /* Arbase 6.1: the Classic transport panel */
+		return new CubaseTransportPanel ();
+	}
 	BigTransportWindow* btw = new BigTransportWindow ();
 	return btw;
 }
