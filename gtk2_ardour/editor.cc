@@ -119,6 +119,7 @@
 #include "cubase_toolbar.h"
 #include "cubase_info_line.h"
 #include "cubase_track_list.h"
+#include "cubase_clip_palette.h" /* Arbase 7.3 */
 #include "cubase_project_area.h" /* Arbase 5.5 */
 #include "cubase_ui_style.h"
 #include "editor_cursors.h"
@@ -1584,9 +1585,19 @@ Editor::add_section_context_items (Gtk::Menu_Helpers::MenuList& items)
 	add_selection_context_items (items, true);
 }
 
+/* Arbase 7.3: "Menu..." in the clip palette opens the clip menu the right click would have shown */
+static void
+cubase_clip_menu_popup (Gtk::Menu* menu, int button, int32_t time)
+{
+	menu->popup (button, time);
+}
+
 void
 Editor::popup_track_context_menu (int button, int32_t time, ItemType item_type, bool with_selection)
 {
+	if (getenv ("ARBASE_TRACE_TOOLS")) {
+		std::cerr << "arbase-popup: item_type " << (int) item_type << " with_selection " << with_selection << " classic " << cubase_ui_style_active () << std::endl;
+	}
 	using namespace Menu_Helpers;
 	Menu* (Editor::*build_menu_function)();
 	Menu *menu;
@@ -1680,7 +1691,13 @@ Editor::popup_track_context_menu (int button, int32_t time, ItemType item_type, 
 	sensitize_the_right_region_actions (false);
 
 	in_track_context_menu = true;
-	menu->popup (button, time);
+	if (cubase_ui_style_active () && !with_selection
+	    && (item_type == RegionItem || item_type == RegionViewName || item_type == RegionViewNameHighlight)) {
+		/* Arbase 7.3: the Classic clip palette comes first; "Menu..." opens the clip menu */
+		cubase_clip_palette_show (context_click_event.button.x_root, context_click_event.button.y_root, sigc::bind (sigc::ptr_fun (&cubase_clip_menu_popup), menu, button, time));
+	} else {
+		menu->popup (button, time);
+	}
 }
 
 Menu*

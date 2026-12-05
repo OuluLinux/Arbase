@@ -64,6 +64,9 @@
 
 #include "pbd/i18n.h"
 
+#include "cubase_ruler_menu.h" /* Arbase 7.3 */
+#include "cubase_ui_style.h" /* Arbase 7.3 */
+
 using namespace ARDOUR;
 using namespace PBD;
 using namespace Gtk;
@@ -245,6 +248,15 @@ Editor::popup_ruler_menu (timepos_t const & where, ItemType t)
 
 	editor_ruler_menu->set_name ("ArdourContextMenu");
 	ruler_items.clear();
+
+	if (cubase_ui_style_active () && (t == BBTRulerItem || t == TimecodeRulerItem || t == SamplesRulerItem || t == MinsecRulerItem)) {
+		/* Arbase 7.3: the Classic ruler format menu (five formats) */
+		Gtk::Menu* fmt_menu = new Gtk::Menu;
+		cubase_ruler_format_items (*fmt_menu);
+		ruler_items.push_back (MenuElem (_("Ruler Format")));
+		ruler_items.back().set_submenu (*fmt_menu);
+		ruler_items.push_back (SeparatorElem ());
+	}
 
 	switch (t) {
 	case TempoBarItem:
