@@ -1,0 +1,19 @@
+/*
+ * Arbase 8.2: the Classic (Cubase 5) presentation of the mixer strip.
+ *
+ * The strip's rows are packed by MixerStrip in the upstream order (name first, output last). Cubase 5 puts
+ * the input and output selectors at the top and the name at the bottom, on the track colour. This helper
+ * moves those rows; the other rows keep their upstream order. Used only with ui-style = cubase.
+ */
+#include "cubase_mixer_strip.h"
+
+void
+cubase_mixer_strip_order (Gtk::Box& packer, Gtk::Widget& input_row, Gtk::Widget& output_row, Gtk::Widget& name_row)
+{
+	/* the input row goes first after the width/hide row, the output row second */
+	packer.reorder_child (input_row, 1);
+	packer.reorder_child (output_row, 2);
+	/* the name goes to the bottom of the strip, after the comment button (the spacer stays packed at the end) */
+	packer.remove (name_row);
+	packer.pack_start (name_row, Gtk::PACK_SHRINK);
+}
