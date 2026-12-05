@@ -35,4 +35,8 @@ void cubase_remember_snap_type (CubaseSnapType t);
  * within +-radius, where the signal changes sign; pos itself when there is none. */
 int64_t cubase_nearest_zero_crossing (float const* data, int64_t n, int64_t pos, int64_t radius);
 
+/* The Zero X toggle (Arbase 5.7): when on, region drags land the region's first zero crossing on the drop point. */
+bool cubase_zero_crossing_on ();
+void cubase_set_zero_crossing (bool on);
+
 #endif /* __gtk2_ardour_cubase_snap_h__ */

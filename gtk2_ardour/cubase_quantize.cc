@@ -42,13 +42,40 @@ cubase_quantize_count ()
 	return base_count * 3;
 }
 
+static CubaseQuantizeBase quantize_base = CubaseQuantizeBar;
+
+CubaseQuantizeBase
+cubase_current_quantize_base ()
+{
+	return quantize_base;
+}
+
+void
+cubase_set_quantize_base (CubaseQuantizeBase b)
+{
+	quantize_base = b;
+}
+
+char const*
+cubase_quantize_base_label (CubaseQuantizeBase b)
+{
+	switch (b) {
+	case CubaseQuantizeBar: return "Bar";
+	case CubaseQuantizeBeat: return "Beat";
+	case CubaseQuantizeUseValue: return "Use Quantize";
+	}
+	return "Bar";
+}
+
 int64_t
 cubase_quantize_length_ticks (int index)
 {
 	int base;
 	Kind kind;
 	split (index, base, kind);
-	int64_t ticks = 4 * cubase_quantize_ticks_per_beat / base_notes[base]; /* a straight 1/N note */
+	/* a straight 1/N note: N of them make a bar (4 beats), or one beat when the base is Beat */
+	int64_t const measure = quantize_base == CubaseQuantizeBeat ? cubase_quantize_ticks_per_beat : 4 * cubase_quantize_ticks_per_beat;
+	int64_t ticks = measure / base_notes[base];
 	if (kind == Dotted) {
 		ticks = ticks * 3 / 2;
 	} else if (kind == Triplet) {

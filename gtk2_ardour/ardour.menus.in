@@ -535,6 +535,13 @@
       <menuitem action="move-selected-tracks-down"/>
       <menu action='TrackHeightMenu'>
         <menuitem action='fit-selection'/>
+        <menuitem action='fit_2_tracks'/>
+        <menuitem action='fit_4_tracks'/>
+        <menuitem action='fit_8_tracks'/>
+        <menuitem action='fit_16_tracks'/>
+        <menuitem action='fit_32_tracks'/>
+        <menuitem action='fit_all_tracks'/>
+        <menuitem action='fit_selected_tracks'/>
         <menuitem action='track-height-largest'/>
         <menuitem action='track-height-larger'/>
         <menuitem action='track-height-large'/>

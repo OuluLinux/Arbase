@@ -25,6 +25,13 @@ int64_t cubase_quantize_length_ticks (int index);
 /* The length in ticks of the nearest Ardour grid, which the editor's grid combo uses for the entry. */
 int64_t cubase_quantize_grid_ticks (int index);
 
+/* The Quantize base (Arbase 5.7b part): Bar and Use Quantize measure the values against a 4/4 bar, Beat
+ * against one beat (a quarter). They agree in 4/4 with the default; Bar does not follow the meter yet. */
+enum CubaseQuantizeBase { CubaseQuantizeBar, CubaseQuantizeBeat, CubaseQuantizeUseValue };
+CubaseQuantizeBase cubase_current_quantize_base ();
+void cubase_set_quantize_base (CubaseQuantizeBase b);
+char const* cubase_quantize_base_label (CubaseQuantizeBase b);
+
 /* The entry in use (default 1/16). */
 int cubase_current_quantize ();
 void cubase_set_current_quantize (int index);

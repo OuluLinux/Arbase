@@ -89,3 +89,17 @@ cubase_nearest_zero_crossing (float const* data, int64_t n, int64_t pos, int64_t
 	}
 	return pos;
 }
+
+static bool zero_crossing_on = false;
+
+bool
+cubase_zero_crossing_on ()
+{
+	return zero_crossing_on;
+}
+
+void
+cubase_set_zero_crossing (bool on)
+{
+	zero_crossing_on = on;
+}
