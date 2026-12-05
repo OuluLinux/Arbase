@@ -25,6 +25,7 @@
 #include "cubase_edit_tools.h"
 #include "cubase_region_color.h"
 #include "cubase_line_shape.h"
+#include "cubase_postroll.h" /* Arbase 6.2 */
 #include "mouse_cursors.h"
 #include "editing.h"
 #include "gtkmm2ext/actions.h"
@@ -322,6 +323,7 @@ cubase_register_actions (Editor& editor, void* bindings)
 	/* Arbase 6.1: the Cubase key set has no visual states on F-keys. In the Classic style F2 shows and
 	 * hides the Transport Panel (the Window menu's Transport Controls toggle) instead of goto-visual-state-2.
 	 * The stock style keeps its own bindings. */
+	cubase_postroll_start_watch (); /* Arbase 6.2: the GUI-only post-roll watcher (Classic only) */
 	Bindings* editor_keys = Bindings::get_bindings (X_("Editor"));
 	Bindings* global_keys = Bindings::get_bindings (X_("Global"));
 	KeyboardKey f2;

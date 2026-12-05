@@ -7,6 +7,7 @@
  * Pre-roll is the RC setting preroll-seconds (a spin button). Post-roll is NEW: Ardour has no post-roll setting.
  */
 #include <algorithm>
+#include <cmath>
 
 #include <ytkmm/label.h>
 
@@ -19,6 +20,7 @@
 #include "gtkmm2ext/actions.h"
 
 #include "ardour_ui.h"
+#include "cubase_postroll.h"
 #include "cubase_transport_locators.h"
 
 #include "pbd/i18n.h"
@@ -37,6 +39,7 @@ CubaseTransportLocators::CubaseTransportLocators ()
 	, _go_left_button (_("Go to Left"), ArdourWidgets::ArdourButton::default_elements)
 	, _go_right_button (_("Go to Right"), ArdourWidgets::ArdourButton::default_elements)
 	, _updating (false)
+	, _updating_rolls (false)
 {
 	set_spacing (6);
 
@@ -71,12 +74,17 @@ CubaseTransportLocators::CubaseTransportLocators ()
 	right->pack_start (_punch_out_clock, false, false);
 	right->pack_start (_punch_out_button, false, false);
 
+	_roll_in_bars = false;
 	_pre_roll_spin.set_range (0.0, 60.0);
 	_pre_roll_spin.set_increments (0.5, 5.0);
 	_pre_roll_spin.set_digits (1);
-	_pre_roll_spin.set_value (std::max (0.0f, ARDOUR::Config->get_preroll_seconds ()));
 	_pre_roll_spin.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseTransportLocators::pre_roll_changed));
-	_post_roll_label = manage (new Label (_("Post-Roll: NEW (not wired; Ardour has no setting)")));
+	_pre_roll_unit.set_text (_("s"));
+	_pre_roll_unit.signal_clicked.connect (sigc::mem_fun (*this, &CubaseTransportLocators::pre_roll_unit_clicked));
+	_post_roll_spin.set_range (0.0, 60.0);
+	_post_roll_spin.set_increments (0.5, 5.0);
+	_post_roll_spin.set_digits (1);
+	_post_roll_spin.signal_value_changed ().connect (sigc::mem_fun (*this, &CubaseTransportLocators::post_roll_changed));
 
 	VBox* rolls = manage (new VBox);
 	rolls->set_spacing (2);
@@ -84,8 +92,13 @@ CubaseTransportLocators::CubaseTransportLocators ()
 	pre->set_spacing (4);
 	pre->pack_start (*manage (new Label (_("Pre-Roll (s)"))), false, false);
 	pre->pack_start (_pre_roll_spin, false, false);
+	pre->pack_start (_pre_roll_unit, false, false);
 	rolls->pack_start (*pre, false, false);
-	rolls->pack_start (*_post_roll_label, false, false);
+	HBox* post = manage (new HBox);
+	post->set_spacing (4);
+	post->pack_start (*manage (new Label (_("Post-Roll (s)"))), false, false);
+	post->pack_start (_post_roll_spin, false, false);
+	rolls->pack_start (*post, false, false);
 
 	pack_start (*left, false, false);
 	pack_start (*right, false, false);
@@ -100,6 +113,7 @@ CubaseTransportLocators::set_session (Session* s)
 	_right_clock.set_session (s);
 	_punch_in_clock.set_session (s);
 	_punch_out_clock.set_session (s);
+	load_rolls ();
 
 	if (!s) {
 		return;
@@ -226,8 +240,48 @@ CubaseTransportLocators::go_right ()
 }
 
 void
+CubaseTransportLocators::load_rolls ()
+{
+	/* pre-roll: the RC setting, negative = bars */
+	const float pr = ARDOUR::Config->get_preroll_seconds ();
+	_roll_in_bars = pr < 0.0f;
+	_pre_roll_unit.set_text (_roll_in_bars ? _("bars") : _("s"));
+	_updating_rolls = true;
+	_pre_roll_spin.set_digits (_roll_in_bars ? 0 : 1);
+	_pre_roll_spin.set_value (std::fabs (pr));
+	_updating_rolls = false;
+
+	/* post-roll: the session extra XML (GUI-only) */
+	_updating_rolls = true;
+	_post_roll_spin.set_value (_session ? cubase_postroll_seconds (_session) : 0.0);
+	_updating_rolls = false;
+}
+
+void
 CubaseTransportLocators::pre_roll_changed ()
 {
+	if (_updating_rolls) {
+		return;
+	}
+	const float v = static_cast<float> (_pre_roll_spin.get_value ());
 	/* the RC setting is global, not per session: the panel and the preferences share it */
-	ARDOUR::Config->set_preroll_seconds (static_cast<float> (_pre_roll_spin.get_value ()));
+	ARDOUR::Config->set_preroll_seconds (_roll_in_bars ? -v : v);
+}
+
+void
+CubaseTransportLocators::pre_roll_unit_clicked ()
+{
+	_roll_in_bars = !_roll_in_bars;
+	_pre_roll_unit.set_text (_roll_in_bars ? _("bars") : _("s"));
+	_pre_roll_spin.set_digits (_roll_in_bars ? 0 : 1);
+	pre_roll_changed ();
+}
+
+void
+CubaseTransportLocators::post_roll_changed ()
+{
+	if (_updating_rolls || !_session) {
+		return;
+	}
+	cubase_postroll_set_seconds (_session, _post_roll_spin.get_value ());
 }
