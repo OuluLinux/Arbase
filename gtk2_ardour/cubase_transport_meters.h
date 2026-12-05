@@ -30,6 +30,7 @@ private:
 	ArdourWidgets::ArdourButton _disk_led;          /* latched: disk overrun or underrun */
 	LevelMeterHBox* _out_meter;                     /* master bus peak (audio out) */
 	Gtk::Label* _disk_label;
+	ArdourWidgets::FastMeter* _in_bar;             /* sum of record-armed tracks' input peaks, 0..1 */
 	sigc::connection _timer;
 	PBD::ScopedConnection _xrun_conn;
 
