@@ -16,6 +16,7 @@
 #include "ardour/disk_writer.h"
 #include "ardour/session.h"
 #include "ardour/route.h"
+#include "ardour/midi_track.h"
 #include "ardour/track.h"
 #include "ardour/types.h"
 #include "ardour/meter.h"
@@ -66,6 +67,12 @@ CubaseTransportMeters::CubaseTransportMeters ()
 	in_row->pack_start (*manage (new Label (_("In"))), false, false);
 	in_row->pack_start (*_in_bar, true, true);
 	pack_start (*in_row, false, false);
+	_midi_in_bar = manage (new FastMeter (0, 8, FastMeter::Horizontal, 120));
+	HBox* midi_row = manage (new HBox);
+	midi_row->set_spacing (4);
+	midi_row->pack_start (*manage (new Label (_("MIDI In"))), false, false);
+	midi_row->pack_start (*_midi_in_bar, true, true);
+	pack_start (*midi_row, false, false);
 
 	_timer = Glib::signal_timeout ().connect (sigc::mem_fun (*this, &CubaseTransportMeters::update), 100);
 }
@@ -132,6 +139,20 @@ CubaseTransportMeters::update ()
 		}
 	}
 	_in_bar->set (std::min (1.0f, std::max (0.0f, in)));
+
+	/* MIDI input (6.5): the record-armed MIDI tracks' meter (Ardour's peak meter reads MIDI as well) */
+	float midi = 0.0f;
+	if (_session) {
+		std::shared_ptr<RouteList const> routes = _session->get_routes ();
+		for (auto const& r : *routes) {
+			std::shared_ptr<MidiTrack> mt = std::dynamic_pointer_cast<MidiTrack> (r);
+			if (!mt || !mt->rec_enable_control () || mt->rec_enable_control ()->get_value () < 0.5 || !mt->peak_meter ()) {
+				continue;
+			}
+			midi = std::max (midi, mt->peak_meter ()->meter_level (0, MeterPeak));
+		}
+	}
+	_midi_in_bar->set (std::min (1.0f, std::max (0.0f, midi)));
 
 	/* disk buffers (6.5): Ardour exposes the buffer fill, not the disk I/O load. The figure is the emptiest
 	 * playback buffer: it drops when the disk falls behind. Idle buffers are full (100%). */
