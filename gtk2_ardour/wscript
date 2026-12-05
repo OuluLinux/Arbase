@@ -92,6 +92,7 @@ gtk2_ardour_sources = [
         'cubase_transport_times.cc',  # Arbase 6.3
         'cubase_transport_meters.cc',  # Arbase 6.1 step 5
         'cubase_postroll.cc',  # Arbase 6.2 post-roll
+        'cubase_menus.cc',  # Arbase 7.1 Classic menu stubs
         'cubase_transport_markers.cc',  # Arbase 6.1 step 5
         'cubase_transport_tempo.cc',  # Arbase 6.1 step 5
         'cubase_transport_master.cc',  # Arbase 6.1 master slider
@@ -955,6 +956,10 @@ def build(bld):
     obj.stdout = 'ardour.menus'
     bld.install_files (bld.env['CONFDIR'], 'ardour.menus')
     bld.install_files (bld.env['CONFDIR'], 'arbase_cubase.rc')
+
+    # Arbase 7.1: the Classic menu file (no preprocessing; generated from MENUBAR.md by tools/arbase-gen-cubase-menus.py)
+    bld (rule = 'cp ${SRC} ${TGT}', source = 'cubase.menus.in', target = 'cubase.menus')
+    bld.install_files (bld.env['CONFDIR'], 'cubase.menus')
 
     # Freedesktop
     freedesktop_subst_dict = {
