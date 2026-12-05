@@ -531,6 +531,11 @@ Editor::Editor ()
 	}
 	/* track controls */
 	edit_packer.attach (*_group_tabs,            1, 2, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
+	if (cubase_ui_style_active ()) {
+		/* Arbase 7.4: the empty group tab column beside the track headers is not in Cubase 5 */
+		_group_tabs->set_no_show_all (true);
+		_group_tabs->hide ();
+	}
 	edit_packer.attach (controls_layout,         2, 3, 1, 2,    FILL,        FILL|EXPAND, 0, 0);
 	/* canvas */
 	edit_packer.attach (*_track_canvas_viewport, 3, 4, 0, 2,    FILL|EXPAND, FILL|EXPAND, 0, 0);
